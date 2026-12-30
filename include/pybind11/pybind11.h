@@ -1624,43 +1624,10 @@ public:
         auto rec_fget = get_function_record(fget), rec_fset = get_function_record(fset);
         auto *rec_active = rec_fget;
         if (rec_fget) {
-            char *doc_prev = rec_fget->doc; /* 'extra' field may include a property-specific
-                                               documentation string */
-            auto args_before = rec_fget->args.size();
-            detail::process_attributes<Extra...>::init(extra..., rec_fget);
-            if (rec_fget->doc && rec_fget->doc != doc_prev) {
-                std::free(doc_prev);
-                rec_fget->doc = PYBIND11_COMPAT_STRDUP(rec_fget->doc);
-            }
-            // process_attributes can add args after construction, e.g. "self" from is_method +
-            // pos_only/kw_only when a user-supplied cpp_function lacks is_method. The strdup loop
-            // in initialize_generic already ran, so strdup them here, or destruct() would free()
-            // string literals. See gh-5976.
-            for (auto i = args_before; i < rec_fget->args.size(); ++i) {
-                if (rec_fget->args[i].name) {
-                    rec_fget->args[i].name = PYBIND11_COMPAT_STRDUP(rec_fget->args[i].name);
-                }
-                if (rec_fget->args[i].descr) {
-                    rec_fget->args[i].descr = PYBIND11_COMPAT_STRDUP(rec_fget->args[i].descr);
-                }
-            }
+			rec_fget->apply_extras(extra...);
         }
         if (rec_fset) {
-            char *doc_prev = rec_fset->doc;
-            auto args_before = rec_fset->args.size();
-            detail::process_attributes<Extra...>::init(extra..., rec_fset);
-            if (rec_fset->doc && rec_fset->doc != doc_prev) {
-                std::free(doc_prev);
-                rec_fset->doc = PYBIND11_COMPAT_STRDUP(rec_fset->doc);
-            }
-            for (auto i = args_before; i < rec_fset->args.size(); ++i) {
-                if (rec_fset->args[i].name) {
-                    rec_fset->args[i].name = PYBIND11_COMPAT_STRDUP(rec_fset->args[i].name);
-                }
-                if (rec_fset->args[i].descr) {
-                    rec_fset->args[i].descr = PYBIND11_COMPAT_STRDUP(rec_fset->args[i].descr);
-                }
-            }
+			rec_fset->apply_extras(extra...);
             if (!rec_active) {
                 rec_active = rec_fset;
             }
