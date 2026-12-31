@@ -1022,9 +1022,9 @@ struct property_cpp_function_classic {
     template <typename PM, typename... Extra, must_be_member_function_pointer<PM> = 0>
     static cpp_function readonly(PM pm, const handle &hdl, const Extra &...extra) {
         return cpp_function([pm](const T &c) -> const D & { return c.*pm; }, 
-		                    is_method(hdl), 
-							return_value_policy::reference_internal,
-				            extra...);
+                            is_method(hdl), 
+                            return_value_policy::reference_internal,
+                            extra...);
     }
 
     template <typename PM, typename... Extra, must_be_member_function_pointer<PM> = 0>
@@ -1082,7 +1082,7 @@ struct property_cpp_function_sh_raw_ptr_member {
                     return std::shared_ptr<drp>(c_sp, ptr);
                 },
                 is_method(hdl),
-				return_value_policy::reference_internal,
+                return_value_policy::reference_internal,
                 extra...);
         }
         return property_cpp_function_classic<T, D>::readonly(pm, hdl, extra...);
@@ -1099,8 +1099,8 @@ struct property_cpp_function_sh_raw_ptr_member {
         if (tinfo->holder_enum_v == holder_enum_t::smart_holder) {
             return cpp_function([pm](T &c, D value) { c.*pm = std::forward<D>(std::move(value)); },
                                 is_method(hdl),
-								is_setter(),
-								extra...);
+                                is_setter(),
+                                extra...);
         }
         return property_cpp_function_classic<T, D>::write(pm, hdl, extra...);
     }
@@ -1127,8 +1127,8 @@ struct property_cpp_function_sh_member_held_by_value {
                                                                              &(c_sp.get()->*pm));
                 },
                 is_method(hdl),
-				return_value_policy::reference_internal,
-				extra...);
+                return_value_policy::reference_internal,
+                extra...);
         }
         return property_cpp_function_classic<T, D>::readonly(pm, hdl, extra...);
     }
@@ -1145,8 +1145,8 @@ struct property_cpp_function_sh_member_held_by_value {
                     return std::shared_ptr<D>(c_sp, &(c_sp.get()->*pm));
                 },
                 is_method(hdl),
-				return_value_policy::reference_internal,
-				extra...);
+                return_value_policy::reference_internal,
+                extra...);
         }
         return property_cpp_function_classic<T, D>::read(pm, hdl, extra...);
     }
@@ -1189,8 +1189,8 @@ struct property_cpp_function_sh_unique_ptr_member {
                     return D{std::move(c_sp.get()->*pm)};
                 },
                 is_method(hdl),
-				return_value_policy::reference_internal,
-				extra...);
+                return_value_policy::reference_internal,
+                extra...);
         }
         return property_cpp_function_classic<T, D>::read(pm, hdl, extra...);
     }
@@ -1514,7 +1514,7 @@ public:
         static_assert(std::is_same<C, type>::value || std::is_base_of<C, type>::value,
                       "def_readwrite() requires a class member (or base class member)");
         validate_shared_extras<Extra...>();
-		create_property(name,
+        create_property(name,
                      property_cpp_function<type, D>::read(pm, *this, extra...),
                      property_cpp_function<type, D>::write(pm, *this, extra...));
         return *this;
@@ -1607,7 +1607,7 @@ private:
                       "py::cpp_function instead.");
     }
 
-	template <typename... Extra>
+    template <typename... Extra>
     void extend_function_record(const cpp_function &f, const Extra &...extra) {
         auto rec = get_function_record(f);
         if (rec) {
