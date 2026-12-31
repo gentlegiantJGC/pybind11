@@ -93,9 +93,11 @@ struct TestProperties {
 
     int get() const { return value; }
     void set(int v) { value = v; }
+    bool set_return(int v) { set(v); return true; }
 
     static int static_get() { return static_value; }
     static void static_set(int v) { static_value = v; }
+    static bool static_set_return(int v) { static_set(v); return true; }
 };
 int TestProperties::static_value = 1;
 
@@ -443,6 +445,19 @@ TEST_SUBMODULE(methods_and_attributes, m) {
         .def_property("def_property_impossible", nullptr, nullptr)
         .def_property("def_property_no_setter", &TestProperties::get, {})
         .def_property("def_property_no_getter", {}, &TestProperties::set)
+        .def_property(
+            "def_property_setter_return_ref",
+            &TestProperties::get,
+            &TestProperties::set_return)
+        .def_property(
+            "def_property_setter_return_lambda",
+            &TestProperties::get,
+            [](const py::object &, int v) { return TestProperties::set_return(v); })
+        .def_property(
+            "def_property_setter_return_cpp_function",
+            &TestProperties::get,
+            py::cpp_function(
+                [](const py::object &, int v) { return TestProperties::set_return(v); }))
         .def_readonly_static("def_readonly_static", &TestProperties::static_value)
         .def_readwrite_static("def_readwrite_static", &TestProperties::static_value)
         .def_property_static("def_writeonly_static",
@@ -467,6 +482,19 @@ TEST_SUBMODULE(methods_and_attributes, m) {
             "def_property_no_getter_static",
             {},
             [](const py::object &, int v) { TestProperties::static_set(v); })
+        .def_property_static(
+            "def_property_static_setter_return_ref",
+            &TestProperties::static_get,
+            &TestProperties::static_set_return)
+        .def_property_static(
+            "def_property_static_setter_return_lambda",
+            &TestProperties::static_get,
+            [](const py::object &, int v) { return TestProperties::static_set_return(v); })
+        .def_property_static(
+            "def_property_static_setter_return_cpp_function",
+            &TestProperties::static_get,
+            py::cpp_function(
+                [](const py::object &, int v) { return TestProperties::static_set_return(v); }))
         .def_property_static(
             "static_cls",
             [](py::object cls) { return cls; },
