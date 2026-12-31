@@ -1617,7 +1617,7 @@ private:
     // function pointer/lambda
     template <typename Getter, typename... Extra>
     cpp_function make_getter(const Getter &fget, const Extra &...extra) {
-        return cpp_function(fget, is_method(*this), return_value_policy::reference_internal, extra...);
+        return cpp_function(method_adaptor<type>(fget), is_method(*this), return_value_policy::reference_internal, extra...);
     }
     
     // cpp_function
@@ -1630,7 +1630,7 @@ private:
     // function pointer/lambda
     template <typename Setter, typename... Extra>
     cpp_function make_setter(const Setter &fset, const Extra &...extra) {
-        return cpp_function(fset, is_method(*this), is_setter(), extra...);
+        return cpp_function(method_adaptor<type>(fset), is_method(*this), is_setter(), extra...);
     }
     
     // cpp_function
