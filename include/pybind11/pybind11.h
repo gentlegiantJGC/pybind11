@@ -1503,7 +1503,6 @@ public:
         def_property(name,
                      property_cpp_function<type, D>::read(pm, *this),
                      property_cpp_function<type, D>::write(pm, *this),
-                     return_value_policy::reference_internal,
                      extra...);
         return *this;
     }
@@ -1514,105 +1513,77 @@ public:
                       "def_readonly() requires a class member (or base class member)");
         def_property_readonly(name,
                               property_cpp_function<type, D>::readonly(pm, *this),
-                              return_value_policy::reference_internal,
                               extra...);
         return *this;
     }
 
     template <typename D, typename... Extra>
     class_ &def_readwrite_static(const char *name, D *pm, const Extra &...extra) {
-        cpp_function fget([pm](const object &) -> const D & { return *pm; }, scope(*this)),
-            fset([pm](const object &, const D &value) { *pm = value; }, scope(*this));
-        def_property_static(name, fget, fset, return_value_policy::reference, extra...);
+        def_property_static(name, 
+                            [pm](const object &) -> const D & { return *pm; }, 
+                            [pm](const object &, const D &value) { *pm = value; },
+                            extra...);
         return *this;
     }
 
     template <typename D, typename... Extra>
     class_ &def_readonly_static(const char *name, const D *pm, const Extra &...extra) {
-        cpp_function fget([pm](const object &) -> const D & { return *pm; }, scope(*this));
-        def_property_readonly_static(name, fget, return_value_policy::reference, extra...);
+        def_property_readonly_static(name, 
+                                     [pm](const object &) -> const D & { return *pm; }, 
+                                     extra...);
         return *this;
     }
 
     /// Uses return_value_policy::reference_internal by default
     template <typename Getter, typename... Extra>
     class_ &def_property_readonly(const char *name, const Getter &fget, const Extra &...extra) {
-        return def_property_readonly(name,
-                                     cpp_function(method_adaptor<type>(fget), is_method(*this)),
-                                     return_value_policy::reference_internal,
-                                     extra...);
-    }
-
-    /// Uses cpp_function's return_value_policy by default
-    template <typename... Extra>
-    class_ &
-    def_property_readonly(const char *name, const cpp_function &fget, const Extra &...extra) {
-        return def_property(name, fget, nullptr, extra...);
+        create_property(name, 
+                        make_getter(fget, extra...), 
+                        make_setter(nullptr));
+        return *this;
     }
 
     /// Uses return_value_policy::reference by default
     template <typename Getter, typename... Extra>
     class_ &
     def_property_readonly_static(const char *name, const Getter &fget, const Extra &...extra) {
-        return def_property_readonly_static(
-            name, cpp_function(fget), return_value_policy::reference, extra...);
+        create_property(name, 
+                        make_static_getter(fget, extra...), 
+                        make_static_setter(nullptr));
+        return *this;
     }
 
     /// Uses cpp_function's return_value_policy by default
-    template <typename... Extra>
-    class_ &def_property_readonly_static(const char *name,
-                                         const cpp_function &fget,
-                                         const Extra &...extra) {
-        return def_property_static(name, fget, nullptr, extra...);
-    }
-
-    /// Uses return_value_policy::reference_internal by default
     template <typename Getter, typename Setter, typename... Extra>
-    class_ &
-    def_property(const char *name, const Getter &fget, const Setter &fset, const Extra &...extra) {
-        return def_property(
-            name,
-            fget,
-            cpp_function(method_adaptor<type>(fset), is_setter(), is_method(*this)),
-            extra...);
-    }
-    template <typename Getter, typename... Extra>
     class_ &def_property(const char *name,
                          const Getter &fget,
-                         const cpp_function &fset,
+                         const Setter &fset,
                          const Extra &...extra) {
-        return def_property(name,
-                            cpp_function(method_adaptor<type>(fget), is_method(*this)),
-                            fset,
-                            return_value_policy::reference_internal,
-                            extra...);
-    }
-
-    /// Uses cpp_function's return_value_policy by default
-    template <typename... Extra>
-    class_ &def_property(const char *name,
-                         const cpp_function &fget,
-                         const cpp_function &fset,
-                         const Extra &...extra) {
-        return def_property_static(name, fget, fset, is_method(*this), extra...);
+        validate_shared_extras<Extra...>();
+        create_property(name, 
+                        make_getter(fget, extra...), 
+                        make_setter(fset, extra...));
+        return *this;
     }
 
     /// Uses return_value_policy::reference by default
-    template <typename Getter, typename... Extra>
+    template <typename Getter, typename Setter, typename... Extra>
     class_ &def_property_static(const char *name,
                                 const Getter &fget,
-                                const cpp_function &fset,
+                                const Setter &fset,
                                 const Extra &...extra) {
-        return def_property_static(
-            name, cpp_function(fget), fset, return_value_policy::reference, extra...);
+        validate_shared_extras<Extra...>();
+        create_property(name, 
+                        make_static_getter(fget, extra...), 
+                        make_static_setter(fset, extra...));
+        return *this;
     }
 
-    /// Uses cpp_function's return_value_policy by default
+private:
+    /// Some common extra arguments are not allowed because
+    /// it is ambiguous if they refer to the getter or setter.
     template <typename... Extra>
-    class_ &def_property_static(const char *name,
-                                const cpp_function &fget,
-                                const cpp_function &fset,
-                                const Extra &...extra) {
+    void validate_shared_extras() {
         static_assert(0 == detail::constexpr_sum(std::is_base_of<arg, Extra>::value...),
                       "Argument annotations are not allowed for properties");
         static_assert(0 == detail::constexpr_sum(detail::is_call_guard<Extra>::value...),
@@ -1621,22 +1592,80 @@ public:
         static_assert(0 == detail::constexpr_sum(detail::is_keep_alive<Extra>::value...),
                       "def_property family does not currently support keep_alive. Use a "
                       "py::cpp_function instead.");
-        auto rec_fget = get_function_record(fget), rec_fset = get_function_record(fset);
-        auto *rec_active = rec_fget;
-        if (rec_fget) {
-			rec_fget->apply_extras(extra...);
-        }
-        if (rec_fset) {
-			rec_fset->apply_extras(extra...);
-            if (!rec_active) {
-                rec_active = rec_fset;
-            }
-        }
-        def_property_static_impl(name, fget, fset, rec_active);
-        return *this;
     }
 
-private:
+	template <typename... Extra>
+    void extend_function_record(const cpp_function &f, const Extra &...extra) {
+        auto rec = get_function_record(f);
+        if (rec) {
+            rec->apply_extras(extra...);
+        }
+    }
+
+    void create_property(const char *name, const cpp_function &fget, const cpp_function &fset) {
+        auto rec_active = get_function_record(fget);
+        if (!rec_active) {
+            rec_active = get_function_record(fset);
+        }
+        def_property_static_impl(name, fget, fset, rec_active);
+    }
+
+    // The following functions convert the getter/setter arguments to a cpp_function
+    // If the argument is already a cpp_function, apply the extras to the existing object.
+    // If the argument is a function pointer or lambda, create the cpp_function
+    
+    // function pointer/lambda
+    template <typename Getter, typename... Extra>
+    cpp_function make_getter(const Getter &fget, const Extra &...extra) {
+        return cpp_function(fget, is_method(*this), return_value_policy::reference_internal, extra...);
+    }
+    
+    // cpp_function
+    template <typename... Extra>
+    explicit cpp_function make_getter(const cpp_function &fget, const Extra &...extra) {
+        extend_function_record(fget, is_method(*this), extra...);
+        return fget;
+    }
+    
+    // function pointer/lambda
+    template <typename Setter, typename... Extra>
+    cpp_function make_setter(const Setter &fset, const Extra &...extra) {
+        return cpp_function(fset, is_method(*this), is_setter(), extra...);
+    }
+    
+    // cpp_function
+    template <typename... Extra>
+    explicit cpp_function make_setter(const cpp_function &fset, const Extra &...extra) {
+        extend_function_record(fset, is_method(*this), is_setter(), extra...);
+        return fset;
+    }
+
+    // function pointer/lambda
+    template <typename Getter, typename... Extra>
+    cpp_function make_static_getter(const Getter &fget, const Extra &...extra) {
+        return cpp_function(fget, return_value_policy::reference, extra...);
+    }
+    
+    // cpp_function
+    template <typename... Extra>
+    explicit cpp_function make_static_getter(const cpp_function &fget, const Extra &...extra) {
+        extend_function_record(fget, extra...);
+        return fget;
+    }
+    
+    // function pointer/lambda
+    template <typename Setter, typename... Extra>
+    cpp_function make_static_setter(const Setter &fset, const Extra &...extra) {
+        return cpp_function(fset, is_setter(), extra...);
+    }
+    
+    // cpp_function
+    template <typename... Extra>
+    explicit cpp_function make_static_setter(const cpp_function &fset, const Extra &...extra) {
+        extend_function_record(fset, is_setter(), extra...);
+        return fset;
+    }
+
     // The holder's element_type if it has one, otherwise the bound type
     template <typename H, typename = void>
     struct shared_from_this_element {
