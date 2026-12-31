@@ -159,6 +159,14 @@ def test_properties():
     instance.def_property_writeonly = 4
     assert instance.def_property_readonly == 4
 
+    with pytest.raises(AttributeError) as excinfo:
+        dummy = instance.def_property_impossible  # noqa: F841 unused var
+    assert NO_GETTER_MSG in str(excinfo.value)
+
+    with pytest.raises(AttributeError) as excinfo:
+        instance.def_property_impossible = 5
+    assert NO_SETTER_MSG in str(excinfo.value)
+    
     assert instance.def_property_no_setter == 4
     with pytest.raises(AttributeError) as excinfo:
         instance.def_property_no_setter = 5
@@ -169,14 +177,6 @@ def test_properties():
     with pytest.raises(AttributeError) as excinfo:
         dummy = instance.def_property_no_getter  # noqa: F841 unused var
     assert NO_GETTER_MSG in str(excinfo.value)
-
-    with pytest.raises(AttributeError) as excinfo:
-        dummy = instance.def_property_impossible  # noqa: F841 unused var
-    assert NO_GETTER_MSG in str(excinfo.value)
-
-    with pytest.raises(AttributeError) as excinfo:
-        instance.def_property_impossible = 5
-    assert NO_SETTER_MSG in str(excinfo.value)
 
 
 TestPropertiesGetDocstring = (
