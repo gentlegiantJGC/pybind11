@@ -1083,7 +1083,7 @@ struct property_cpp_function_sh_raw_ptr_member {
                 },
                 is_method(hdl),
 				return_value_policy::reference_internal,
-				extra...
+                extra...);
         }
         return property_cpp_function_classic<T, D>::readonly(pm, hdl, extra...);
     }
