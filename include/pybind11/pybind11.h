@@ -1599,11 +1599,11 @@ private:
     // Apply extra arguments to an existing function record.
     template <typename... Extra>
     static void extend_function_record(const cpp_function &f, const Extra &...extra) {
-		static_assert(0 == detail::constexpr_sum(std::is_base_of<arg, Extra>::value...),
+        static_assert(0 == detail::constexpr_sum(std::is_base_of<arg, Extra>::value...),
                       "py::arg cannot be added to an existing cpp_function.");
         static_assert(0 == detail::constexpr_sum(detail::is_call_guard<Extra>::value...),
-					  "call_guard cannot be added to an existing cpp_function.");
-		static_assert(0 == detail::constexpr_sum(detail::is_keep_alive<Extra>::value...),
+                      "call_guard cannot be added to an existing cpp_function.");
+        static_assert(0 == detail::constexpr_sum(detail::is_keep_alive<Extra>::value...),
                       "keep_alive cannot be added to an existing cpp_function.");
         auto rec = get_function_record(f);
         if (rec) {
