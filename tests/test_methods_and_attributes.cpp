@@ -441,6 +441,8 @@ TEST_SUBMODULE(methods_and_attributes, m) {
                       py::cpp_function(&TestProperties::get),
                       py::cpp_function(&TestProperties::set))
         .def_property("def_property_impossible", nullptr, nullptr)
+        .def_property("def_property_no_setter", &TestProperties::get, {})
+        .def_property("def_property_no_getter", {}, &TestProperties::set)
         .def_readonly_static("def_readonly_static", &TestProperties::static_value)
         .def_readwrite_static("def_readwrite_static", &TestProperties::static_value)
         .def_property_static("def_writeonly_static",
@@ -456,6 +458,14 @@ TEST_SUBMODULE(methods_and_attributes, m) {
         .def_property_static(
             "def_property_static",
             [](const py::object &) { return TestProperties::static_get(); },
+            [](const py::object &, int v) { TestProperties::static_set(v); })
+        .def_property_static(
+            "def_property_no_setter_static",
+            [](const py::object &) { return TestProperties::static_get(); },
+            {})
+        .def_property_static(
+            "def_property_no_getter_static",
+            {},
             [](const py::object &, int v) { TestProperties::static_set(v); })
         .def_property_static(
             "static_cls",

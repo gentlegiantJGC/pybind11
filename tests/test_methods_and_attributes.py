@@ -159,6 +159,17 @@ def test_properties():
     instance.def_property_writeonly = 4
     assert instance.def_property_readonly == 4
 
+    assert instance.def_property_no_setter == 4
+    with pytest.raises(AttributeError) as excinfo:
+        instance.def_property_no_setter = 5
+    assert NO_SETTER_MSG in str(excinfo.value)
+
+    instance.def_property_no_getter = 5
+    assert instance.def_property_no_setter == 5
+    with pytest.raises(AttributeError) as excinfo:
+        dummy = instance.def_property_no_getter  # noqa: F841 unused var
+    assert NO_GETTER_MSG in str(excinfo.value)
+
     with pytest.raises(AttributeError) as excinfo:
         dummy = instance.def_property_impossible  # noqa: F841 unused var
     assert NO_GETTER_MSG in str(excinfo.value)
@@ -272,6 +283,15 @@ def test_static_properties():
 
     m.TestProperties.def_property_writeonly_static = 5
     assert m.TestProperties.def_property_static == 5
+
+    m.TestProperties.def_property_no_getter_static = 6
+    assert m.TestProperties.def_property_no_setter_static == 6
+    with pytest.raises(AttributeError) as excinfo:
+        m.TestProperties.def_property_no_setter_static = 7
+    assert NO_SETTER_MSG in str(excinfo.value)
+    with pytest.raises(AttributeError) as excinfo:
+        dummy = m.TestProperties.def_property_no_getter_static
+    assert NO_GETTER_MSG in str(excinfo.value)
 
     # Static property read and write via instance
     instance = m.TestProperties()
