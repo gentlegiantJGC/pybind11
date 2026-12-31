@@ -214,6 +214,18 @@ TEST_SUBMODULE(call_policies, m) {
     m.def("unguarded_call", &CustomGuard::report_status);
     m.def("guarded_call", &CustomGuard::report_status, py::call_guard<CustomGuard>());
 
+    struct GuardedProperties {};
+    py::class_<GuardedProperties>(m, "GuardedProperties")
+        .def(py::init<>())
+        .def_property_readonly(
+            "status",
+            [](const GuardedProperties &) { return CustomGuard::report_status(); },
+            py::call_guard<CustomGuard>())
+        .def_property_readonly_static(
+            "static_status",
+            [](const py::object &) { return CustomGuard::report_status(); },
+            py::call_guard<CustomGuard>());
+
     m.def(
         "multiple_guards_correct_order",
         []() {

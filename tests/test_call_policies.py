@@ -247,6 +247,8 @@ def test_keep_alive_constructor(capture):
 def test_call_guard():
     assert m.unguarded_call() == "unguarded"
     assert m.guarded_call() == "guarded"
+    assert m.GuardedProperties().status == "guarded"
+    assert m.GuardedProperties.static_status == "guarded"
 
     assert m.multiple_guards_correct_order() == "guarded & guarded"
     assert m.multiple_guards_wrong_order() == "unguarded & guarded"
