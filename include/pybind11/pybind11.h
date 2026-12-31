@@ -1624,7 +1624,7 @@ private:
             detail::process_attributes<Extra...>::init(extra..., rec);
             if (rec->doc && rec->doc != doc_prev) {
                 std::free(doc_prev);
-                rec->doc = PYBIND11_COMPAT_STRDUP(doc);
+                rec->doc = PYBIND11_COMPAT_STRDUP(rec->doc);
             }
             // process_attributes can add args after construction, e.g. "self" from is_method +
             // pos_only/kw_only when a user-supplied cpp_function lacks is_method. The strdup loop
