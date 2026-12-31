@@ -1602,9 +1602,9 @@ private:
 		static_assert(0 == detail::constexpr_sum(std::is_base_of<arg, Extra>::value...),
                       "py::arg cannot be added to an existing cpp_function.");
         static_assert(0 == detail::constexpr_sum(detail::is_call_guard<Extra>::value...),
-					  "call_guard cannot be added to an exising cpp_function.");
+					  "call_guard cannot be added to an existing cpp_function.");
 		static_assert(0 == detail::constexpr_sum(detail::is_keep_alive<Extra>::value...),
-                      "keep_alive cannot be added to an exising cpp_function.");
+                      "keep_alive cannot be added to an existing cpp_function.");
         auto rec = get_function_record(f);
         if (rec) {
             // 'extra' field may include a property-specific documentation string
