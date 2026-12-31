@@ -1548,7 +1548,7 @@ public:
     }
 
     /// Uses return_value_policy::reference_internal by default
-    template <typename Getter, typename... Extra>
+    template <typename Getter = cpp_function, typename... Extra>
     class_ &def_property_readonly(const char *name, const Getter &fget, const Extra &...extra) {
         create_property(name, 
                         make_getter(fget, extra...), 
@@ -1557,7 +1557,7 @@ public:
     }
 
     /// Uses return_value_policy::reference by default
-    template <typename Getter, typename... Extra>
+    template <typename Getter = cpp_function, typename... Extra>
     class_ &
     def_property_readonly_static(const char *name, const Getter &fget, const Extra &...extra) {
         create_property(name, 
@@ -1566,7 +1566,7 @@ public:
         return *this;
     }
 
-    template <typename Getter, typename Setter, typename... Extra>
+    template <typename Getter = cpp_function, typename Setter = cpp_function, typename... Extra>
     class_ &def_property(const char *name,
                          const Getter &fget,
                          const Setter &fset,
@@ -1578,7 +1578,7 @@ public:
         return *this;
     }
 
-    template <typename Getter, typename Setter, typename... Extra>
+    template <typename Getter = cpp_function, typename Setter = cpp_function, typename... Extra>
     class_ &def_property_static(const char *name,
                                 const Getter &fget,
                                 const Setter &fset,
