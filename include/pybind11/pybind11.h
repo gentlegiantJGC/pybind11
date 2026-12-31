@@ -1513,7 +1513,6 @@ public:
     class_ &def_readwrite(const char *name, D C::*pm, const Extra &...extra) {
         static_assert(std::is_same<C, type>::value || std::is_base_of<C, type>::value,
                       "def_readwrite() requires a class member (or base class member)");
-        validate_shared_extras<Extra...>();
         create_property(name,
                      property_cpp_function<type, D>::read(pm, *this, extra...),
                      property_cpp_function<type, D>::write(pm, *this, extra...));
@@ -1571,7 +1570,6 @@ public:
                          const Getter &fget,
                          const Setter &fset,
                          const Extra &...extra) {
-        validate_shared_extras<Extra...>();
         create_property(name, 
                         make_getter(fget, extra...), 
                         make_setter(fset, extra...));
@@ -1583,7 +1581,6 @@ public:
                                 const Getter &fget,
                                 const Setter &fset,
                                 const Extra &...extra) {
-        validate_shared_extras<Extra...>();
         create_property(name, 
                         make_static_getter(fget, extra...), 
                         make_static_setter(fset, extra...));
@@ -1591,20 +1588,6 @@ public:
     }
 
 private:
-    /// Some common extra arguments are not allowed because
-    /// it is ambiguous if they refer to the getter or setter.
-    template <typename... Extra>
-    void validate_shared_extras() {
-        static_assert(0 == detail::constexpr_sum(std::is_base_of<arg, Extra>::value...),
-                      "Argument annotations are not allowed for properties");
-        static_assert(0 == detail::constexpr_sum(detail::is_call_guard<Extra>::value...),
-                      "def_property family does not currently support call_guard. Use a "
-                      "py::cpp_function instead.");
-        static_assert(0 == detail::constexpr_sum(detail::is_keep_alive<Extra>::value...),
-                      "def_property family does not currently support keep_alive. Use a "
-                      "py::cpp_function instead.");
-    }
-
     void create_property(const char *name, const cpp_function &fget, const cpp_function &fset) {
         auto rec_active = get_function_record(fget);
         if (!rec_active) {
@@ -1616,6 +1599,12 @@ private:
     // Apply extra arguments to an existing function record.
     template <typename... Extra>
     static void extend_function_record(const cpp_function &f, const Extra &...extra) {
+		static_assert(0 == detail::constexpr_sum(std::is_base_of<arg, Extra>::value...),
+                      "py::arg cannot be added to an existing cpp_function.");
+        static_assert(0 == detail::constexpr_sum(detail::is_call_guard<Extra>::value...),
+					  "call_guard cannot be added to an exising cpp_function.");
+		static_assert(0 == detail::constexpr_sum(detail::is_keep_alive<Extra>::value...),
+                      "keep_alive cannot be added to an exising cpp_function.");
         auto rec = get_function_record(f);
         if (rec) {
             // 'extra' field may include a property-specific documentation string
