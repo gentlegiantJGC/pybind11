@@ -277,31 +277,6 @@ struct function_record {
 
     /// Pointer to next overload
     function_record *next = nullptr;
-	
-	/// Apply extra attributes to the function record
-	template <typename... Extra>
-	void apply_extras(const Extra &...extra) {
-		// 'extra' field may include a property-specific documentation string
-		char *doc_prev = doc;
-		auto args_before = args.size();
-		detail::process_attributes<Extra...>::init(extra..., this);
-		if (doc && doc != doc_prev) {
-			std::free(doc_prev);
-			doc = PYBIND11_COMPAT_STRDUP(doc);
-		}
-		// process_attributes can add args after construction, e.g. "self" from is_method +
-		// pos_only/kw_only when a user-supplied cpp_function lacks is_method. The strdup loop
-		// in initialize_generic already ran, so strdup them here, or destruct() would free()
-		// string literals. See gh-5976.
-		for (auto i = args_before; i < args.size(); ++i) {
-			if (args[i].name) {
-				args[i].name = PYBIND11_COMPAT_STRDUP(args[i].name);
-			}
-			if (args[i].descr) {
-				args[i].descr = PYBIND11_COMPAT_STRDUP(args[i].descr);
-			}
-		}
-	}
 };
 // The main purpose of this macro is to make it easy to pin-point the critically related code
 // sections.

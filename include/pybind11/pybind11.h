@@ -1231,6 +1231,34 @@ struct property_cpp_function<
         detail::both_t_and_d_use_type_caster_base<T, typename D::element_type>>::value>>
     : detail::property_cpp_function_sh_unique_ptr_member<T, D> {};
 
+// Apply extra arguments to an existing function record.
+template <typename... Extra>
+void extend_function_record(const cpp_function &f, const Extra &...extra) {
+	auto rec = get_function_record(f);
+	if (rec) {
+		// 'extra' field may include a property-specific documentation string
+		char *doc_prev = rec->doc;
+		auto args_before = rec->args.size();
+		detail::process_attributes<Extra...>::init(extra..., rec);
+		if (rec->doc && rec->doc != doc_prev) {
+			std::free(doc_prev);
+			rec->doc = PYBIND11_COMPAT_STRDUP(doc);
+		}
+		// process_attributes can add args after construction, e.g. "self" from is_method +
+		// pos_only/kw_only when a user-supplied cpp_function lacks is_method. The strdup loop
+		// in initialize_generic already ran, so strdup them here, or destruct() would free()
+		// string literals. See gh-5976.
+		for (auto i = args_before; i < rec->args.size(); ++i) {
+			if (rec->args[i].name) {
+				rec->args[i].name = PYBIND11_COMPAT_STRDUP(rec->args[i].name);
+			}
+			if (rec->args[i].descr) {
+				rec->args[i].descr = PYBIND11_COMPAT_STRDUP(rec->args[i].descr);
+			}
+		}
+	}
+}
+
 #ifdef PYBIND11_RUN_TESTING_WITH_SMART_HOLDER_AS_DEFAULT_BUT_NEVER_USE_IN_PRODUCTION_PLEASE
 // NOTE: THIS IS MEANT FOR STRESS-TESTING OR TRIAGING ONLY!
 //       Running the pybind11 unit tests with smart_holder as the default holder is to ensure
@@ -1603,14 +1631,6 @@ private:
         static_assert(0 == detail::constexpr_sum(detail::is_keep_alive<Extra>::value...),
                       "def_property family does not currently support keep_alive. Use a "
                       "py::cpp_function instead.");
-    }
-
-    template <typename... Extra>
-    void extend_function_record(const cpp_function &f, const Extra &...extra) {
-        auto rec = get_function_record(f);
-        if (rec) {
-            rec->apply_extras(extra...);
-        }
     }
 
     void create_property(const char *name, const cpp_function &fget, const cpp_function &fset) {
