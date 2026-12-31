@@ -1674,26 +1674,26 @@ private:
     // function pointer/lambda
     template <typename Getter, typename... Extra>
     cpp_function make_static_getter(const Getter &fget, const Extra &...extra) {
-        return cpp_function(fget, return_value_policy::reference, extra...);
+        return cpp_function(fget, scope(*this), return_value_policy::reference, extra...);
     }
     
     // cpp_function
     template <typename... Extra>
     cpp_function make_static_getter(const cpp_function &fget, const Extra &...extra) {
-        extend_function_record(fget, extra...);
+        extend_function_record(fget, scope(*this), extra...);
         return fget;
     }
     
     // function pointer/lambda
     template <typename Setter, typename... Extra>
     cpp_function make_static_setter(const Setter &fset, const Extra &...extra) {
-        return cpp_function(fset, is_setter(), extra...);
+        return cpp_function(fset, scope(*this), is_setter(), extra...);
     }
     
     // cpp_function
     template <typename... Extra>
     cpp_function make_static_setter(const cpp_function &fset, const Extra &...extra) {
-        extend_function_record(fset, is_setter(), extra...);
+        extend_function_record(fset, scope(*this), is_setter(), extra...);
         return fset;
     }
 
