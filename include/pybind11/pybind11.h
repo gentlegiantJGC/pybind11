@@ -1597,7 +1597,7 @@ private:
     static void validate_shared_extras() {
         static_assert(0 == detail::constexpr_sum(std::is_base_of<arg, Extra>::value...),
                       "py::arg applied ambiguously to getter and setter. Use a "
-                      "py::cpp_function instead");
+                      "py::cpp_function instead.");
         static_assert(0 == detail::constexpr_sum(detail::is_call_guard<Extra>::value...),
                       "call_guard applied ambiguously to getter and setter. Use a "
                       "py::cpp_function instead.");
