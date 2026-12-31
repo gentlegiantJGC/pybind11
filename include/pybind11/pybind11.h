@@ -1513,6 +1513,7 @@ public:
     class_ &def_readwrite(const char *name, D C::*pm, const Extra &...extra) {
         static_assert(std::is_same<C, type>::value || std::is_base_of<C, type>::value,
                       "def_readwrite() requires a class member (or base class member)");
+        validate_shared_extras<Extra...>();
         create_property(name,
                      property_cpp_function<type, D>::read(pm, *this, extra...),
                      property_cpp_function<type, D>::write(pm, *this, extra...));
@@ -1570,6 +1571,7 @@ public:
                          const Getter &fget,
                          const Setter &fset,
                          const Extra &...extra) {
+        validate_shared_extras<Extra...>();
         create_property(name, 
                         make_getter(fget, extra...), 
                         make_setter(fset, extra...));
@@ -1581,6 +1583,7 @@ public:
                                 const Getter &fget,
                                 const Setter &fset,
                                 const Extra &...extra) {
+        validate_shared_extras<Extra...>();
         create_property(name, 
                         make_static_getter(fget, extra...), 
                         make_static_setter(fset, extra...));
@@ -1588,6 +1591,21 @@ public:
     }
 
 private:
+    /// Some shared extra arguments are not allowed because
+    /// it is ambiguous if they refer to the getter or setter.
+    template <typename... Extra>
+    static void validate_shared_extras() {
+        static_assert(0 == detail::constexpr_sum(std::is_base_of<arg, Extra>::value...),
+                      "py::arg applied ambiguously to getter and setter. Use a "
+                      "py::cpp_function instead");
+        static_assert(0 == detail::constexpr_sum(detail::is_call_guard<Extra>::value...),
+                      "call_guard applied ambiguously to getter and setter. Use a "
+                      "py::cpp_function instead.");
+        static_assert(0 == detail::constexpr_sum(detail::is_keep_alive<Extra>::value...),
+                      "keep_alive applied ambiguously to getter and setter. Use a "
+                      "py::cpp_function instead.");
+    }
+
     void create_property(const char *name, const cpp_function &fget, const cpp_function &fset) {
         auto rec_active = get_function_record(fget);
         if (!rec_active) {
