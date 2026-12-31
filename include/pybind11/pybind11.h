@@ -1171,7 +1171,7 @@ struct property_cpp_function_sh_member_held_by_value {
 template <typename T, typename D>
 struct property_cpp_function_sh_unique_ptr_member {
     template <typename PM, typename... Extra, must_be_member_function_pointer<PM> = 0>
-    static cpp_function readonly(PM, const handle &, const Extra &...extra) {
+    static cpp_function readonly(PM, const handle &, const Extra &...) {
         static_assert(!is_instantiation<std::unique_ptr, D>::value,
                       "def_readonly cannot be used for std::unique_ptr members.");
         return cpp_function{}; // Unreachable.
