@@ -494,6 +494,13 @@ TEST_SUBMODULE(methods_and_attributes, m) {
         .def_property("def_property_cpp_function",
                       py::cpp_function(&TestProperties::get),
                       py::cpp_function(&TestProperties::set))
+        // test_property_late_self_arg_no_crash
+        // pos_only() adds a "self" argument to function records that are already initialized. Its
+        // name must be copied, because destruct() frees it. See gh-5976.
+        .def_property("def_property_cpp_function_pos_only",
+                      py::cpp_function(&TestProperties::get),
+                      py::cpp_function(&TestProperties::set),
+                      py::pos_only())
         .def_readwrite("def_readwrite_doc", &TestProperties::value, "Member doc")
         .def_property_readonly("def_property_readonly_cpp_function_doc",
                                py::cpp_function(&TestProperties::get),

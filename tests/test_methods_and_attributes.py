@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import os
 import sys
 
 import pytest
 
 import env
+import pybind11_tests
 from pybind11_tests import (
     PYBIND11_TEST_SMART_HOLDER,
     ConstructorStats,
@@ -385,6 +387,40 @@ def test_static_properties():
     with pytest.raises(AttributeError) as excinfo:
         del properties_override.def_readonly
     assert NO_DELETER_MSG in str(excinfo.value)
+
+
+def test_property_late_self_arg_no_crash():
+    """Regression test for gh-5976
+
+    Deleting the property destroys its function records right away, so this does not depend on
+    what the interpreter cleans up at exit. Without the fix, the subprocess aborts.
+    """
+    env.check_script_success_in_subprocess(
+        f"""
+        import gc
+        import sys
+        import weakref
+
+        sys.path.insert(0, {os.path.dirname(env.__file__)!r})
+        sys.path.insert(0, {os.path.dirname(pybind11_tests.__file__)!r})
+
+        from pybind11_tests import methods_and_attributes as m
+
+        instance = m.TestProperties()
+        instance.def_property_cpp_function_pos_only = 7
+        assert instance.def_property_cpp_function_pos_only == 7
+
+        refs = []
+        if sys.implementation.name == "cpython":
+            prop = m.TestProperties.def_property_cpp_function_pos_only
+            refs = [weakref.ref(prop.fget), weakref.ref(prop.fset)]
+            del prop
+        del m.TestProperties.def_property_cpp_function_pos_only
+        gc.collect()
+        assert all(ref() is None for ref in refs)
+        """,
+        rerun=1,
+    )
 
 
 def test_properties_forward_callables():

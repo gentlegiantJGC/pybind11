@@ -522,10 +522,10 @@ TEST_CASE("Restart the interpreter", "[internals_init]") {
 }
 
 TEST_CASE("Enum module survives restart") { // Added in PR #6015
-    // Regression test for gh-5976: py::enum_ uses def_property_static, which
-    // calls process_attributes::init after initialize_generic's strdup loop,
-    // leaving arg names as string literals. Without the fix, destruct() would
-    // call free() on those literals during interpreter finalization.
+    // Added for gh-5976, when the py::enum_ properties had arguments added after
+    // initialize_generic's strdup loop. They no longer do, so this only checks that
+    // py::enum_ survives a restart. For the original bug, see
+    // test_property_late_self_arg_no_crash in test_methods_and_attributes.py.
     PYBIND11_CATCH2_SKIP_IF(PY_MAJOR_VERSION == 3 && PY_MINOR_VERSION == 12,
                             "Pre-existing crash in enum cleanup during finalize on Python 3.12");
 
