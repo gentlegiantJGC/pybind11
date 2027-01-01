@@ -452,21 +452,21 @@ def test_no_mixed_overloads():
 def test_property_return_value_policies(access):
     obj = m.TestPropRVP() if not access.startswith("static") else m.TestPropRVP
 
-    ref = getattr(obj, access + "_ref")
+    ref = getattr(obj, access + "_prop_ref")
     assert ref.value == 1
     ref.value = 2
-    assert getattr(obj, access + "_ref").value == 2
+    assert getattr(obj, access + "_prop_ref").value == 2
     ref.value = 1  # restore original value for static properties
 
-    copy = getattr(obj, access + "_copy")
+    copy = getattr(obj, access + "_prop_copy")
     assert copy.value == 1
     copy.value = 2
-    assert getattr(obj, access + "_copy").value == 1
+    assert getattr(obj, access + "_prop_copy").value == 1
 
-    copy = getattr(obj, access + "_func")
+    copy = getattr(obj, access + "_prop_func")
     assert copy.value == 1
     copy.value = 2
-    assert getattr(obj, access + "_func").value == 1
+    assert getattr(obj, access + "_prop_func").value == 1
 
 
 def test_property_rvalue_policy():
