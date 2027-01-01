@@ -100,6 +100,24 @@ def test_keep_alive_return_value(capture):
     """
     )
 
+    with capture:
+        p = m.Parent()
+    assert capture == "Allocating parent."
+    with capture:
+        p.childKeepAlive  # noqa: B018
+        assert ConstructorStats.detail_reg_inst() == n_inst + 2
+    assert capture == "Allocating child."
+    with capture:
+        del p
+        assert ConstructorStats.detail_reg_inst() == n_inst
+    assert (
+        capture
+        == """
+        Releasing parent.
+        Releasing child.
+    """
+    )
+
     p = m.Parent()
     assert ConstructorStats.detail_reg_inst() == n_inst + 1
     with capture:

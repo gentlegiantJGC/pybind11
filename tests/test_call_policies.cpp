@@ -185,6 +185,10 @@ TEST_SUBMODULE(call_policies, m) {
         .def("returnChildKeepAlive", &Parent::returnChild, py::keep_alive<1, 0>())
         .def("returnNullChildKeepAliveChild", &Parent::returnNullChild, py::keep_alive<1, 0>())
         .def("returnNullChildKeepAliveParent", &Parent::returnNullChild, py::keep_alive<0, 1>())
+        .def_property_readonly("childKeepAlive",
+                               &Parent::returnChild,
+                               py::return_value_policy::take_ownership,
+                               py::keep_alive<1, 0>())
         .def_static("staticFunction", &Parent::staticFunction, py::keep_alive<1, 0>());
 
     m.def("free_function", [](Parent *, Child *) {}, py::keep_alive<1, 2>());
