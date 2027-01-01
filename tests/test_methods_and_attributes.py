@@ -187,11 +187,11 @@ def test_properties():
     assert instance.def_property_setter_return_cpp_function == 8
     
     # Test static setters return None
-    assert m.TestProperties.def_property_static_setter_return_ref.fset(m.TestProperties, 9) is None
+    assert m.TestProperties.__dict__["def_property_static_setter_return_ref"].fset(m.TestProperties, 9) is None
     assert instance.def_property_static_setter_return_ref == 9
-    assert m.TestProperties.def_property_static_setter_return_lambda.fset(m.TestProperties, 10) is None
+    assert m.TestProperties.__dict__["def_property_static_setter_return_lambda"].fset(m.TestProperties, 10) is None
     assert instance.def_property_static_setter_return_lambda == 10
-    assert m.TestProperties.def_property_static_setter_return_cpp_function.fset(m.TestProperties, 11) is None
+    assert m.TestProperties.__dict__["def_property_static_setter_return_cpp_function"].fset(m.TestProperties, 11) is None
     assert instance.def_property_static_setter_return_cpp_function == 11
 
 
