@@ -1672,7 +1672,7 @@ private:
     // cpp_function
     template <typename... Extra>
     cpp_function make_setter(const cpp_function &fset, const Extra &...extra) {
-        extend_function_record(fset, is_method(*this), /*is_setter(),*/ extra...);
+        extend_function_record(fset, is_method(*this), extra...);
         return fset;
     }
 
@@ -1689,7 +1689,7 @@ private:
     // cpp_function
     template <typename... Extra>
     cpp_function make_static_getter(const cpp_function &fget, const Extra &...extra) {
-        extend_function_record(fget, /*scope(*this),*/ extra...);
+        extend_function_record(fget, extra...);
         return fget;
     }
 
@@ -1705,7 +1705,7 @@ private:
     // cpp_function
     template <typename... Extra>
     cpp_function make_static_setter(const cpp_function &fset, const Extra &...extra) {
-        extend_function_record(fset, /*scope(*this), is_setter(),*/ extra...);
+        extend_function_record(fset, extra...);
         return fset;
     }
 
