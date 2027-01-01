@@ -164,7 +164,7 @@ def test_properties():
     assert instance.def_property_readonly == 4
 
     with pytest.raises(AttributeError) as excinfo:
-        dummy = instance.def_property_impossible  # noqa: F841 unused var
+        dummy = instance.def_property_impossible  # unused var
     assert NO_GETTER_MSG in str(excinfo.value)
 
     with pytest.raises(AttributeError) as excinfo:
