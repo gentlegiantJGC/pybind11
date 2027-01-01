@@ -6,11 +6,11 @@ import pytest
 
 import env
 from pybind11_tests import (
-    ConstructorStats, 
+    PYBIND11_TEST_SMART_HOLDER,
+    ConstructorStats,
     defined___cpp_noexcept_function_type,
-    methods_and_attributes as m,
-    PYBIND11_TEST_SMART_HOLDER
 )
+from pybind11_tests import methods_and_attributes as m
 
 NO_GETTER_MSG = (
     "unreadable attribute" if sys.version_info < (3, 11) else "object has no getter"
@@ -170,7 +170,7 @@ def test_properties():
     with pytest.raises(AttributeError) as excinfo:
         instance.def_property_impossible = 5
     assert NO_SETTER_MSG in str(excinfo.value)
-    
+
     assert instance.def_property_no_setter == 4
     with pytest.raises(AttributeError) as excinfo:
         instance.def_property_no_setter = 5
@@ -181,15 +181,21 @@ def test_properties():
     with pytest.raises(AttributeError) as excinfo:
         dummy = instance.def_property_no_getter  # noqa: F841 unused var
     assert NO_GETTER_MSG in str(excinfo.value)
-    
+
     # Test setters return
     assert m.TestProperties.def_property_setter_return_ref.fset(instance, 6) is None
     assert instance.def_property_setter_return_ref == 6
     assert m.TestProperties.def_property_setter_return_lambda.fset(instance, 7) is None
     assert instance.def_property_setter_return_lambda == 7
-    assert m.TestProperties.def_property_setter_return_cpp_function.fset(instance, 8) is True
+    assert (
+        m.TestProperties.def_property_setter_return_cpp_function.fset(instance, 8)
+        is True
+    )
     assert instance.def_property_setter_return_cpp_function == 8
-    assert m.TestProperties.def_property_setter_return_cpp_function_none.fset(instance, 9) is None
+    assert (
+        m.TestProperties.def_property_setter_return_cpp_function_none.fset(instance, 9)
+        is None
+    )
     assert instance.def_property_setter_return_cpp_function_none == 9
 
 
@@ -314,15 +320,35 @@ def test_static_properties():
     with pytest.raises(AttributeError) as excinfo:
         dummy = m.TestProperties.def_property_no_getter_static
     assert NO_GETTER_MSG in str(excinfo.value)
-    
+
     # Test static setters return
-    assert m.TestProperties.__dict__["def_property_static_setter_return_ref"].fset(m.TestProperties, 8) is None
+    assert (
+        m.TestProperties.__dict__["def_property_static_setter_return_ref"].fset(
+            m.TestProperties, 8
+        )
+        is None
+    )
     assert m.TestProperties.def_property_static_setter_return_ref == 8
-    assert m.TestProperties.__dict__["def_property_static_setter_return_lambda"].fset(m.TestProperties, 9) is None
+    assert (
+        m.TestProperties.__dict__["def_property_static_setter_return_lambda"].fset(
+            m.TestProperties, 9
+        )
+        is None
+    )
     assert m.TestProperties.def_property_static_setter_return_lambda == 9
-    assert m.TestProperties.__dict__["def_property_static_setter_return_cpp_function"].fset(m.TestProperties, 10) is True
+    assert (
+        m.TestProperties.__dict__[
+            "def_property_static_setter_return_cpp_function"
+        ].fset(m.TestProperties, 10)
+        is True
+    )
     assert m.TestProperties.def_property_static_setter_return_cpp_function == 10
-    assert m.TestProperties.__dict__["def_property_static_setter_return_cpp_function_none"].fset(m.TestProperties, 11) is None
+    assert (
+        m.TestProperties.__dict__[
+            "def_property_static_setter_return_cpp_function_none"
+        ].fset(m.TestProperties, 11)
+        is None
+    )
     assert m.TestProperties.def_property_static_setter_return_cpp_function_none == 11
 
     # Static property read and write via instance
@@ -455,7 +481,7 @@ def test_no_mixed_overloads():
 @pytest.mark.parametrize("access", ["ro", "rw", "static_ro", "static_rw"])
 def test_property_return_value_policies(access):
     obj = m.TestPropRVP() if not access.startswith("static") else m.TestPropRVP
-    
+
     ref = getattr(obj, access + "_ref")
     assert ref.value == 1
     ref.value = 2

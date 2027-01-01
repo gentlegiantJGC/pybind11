@@ -93,11 +93,17 @@ struct TestProperties {
 
     int get() const { return value; }
     void set(int v) { value = v; }
-    bool set_return(int v) { set(v); return true; }
+    bool set_return(int v) {
+        set(v);
+        return true;
+    }
 
     static int static_get() { return static_value; }
     static void static_set(int v) { static_value = v; }
-    static bool static_set_return(int v) { static_set(v); return true; }
+    static bool static_set_return(int v) {
+        static_set(v);
+        return true;
+    }
 };
 int TestProperties::static_value = 1;
 
@@ -497,23 +503,19 @@ TEST_SUBMODULE(methods_and_attributes, m) {
         .def_property("def_property_no_setter", &TestProperties::get, {})
         .def_property("def_property_no_getter", {}, &TestProperties::set)
         .def_property(
-            "def_property_setter_return_ref",
-            &TestProperties::get,
-            &TestProperties::set_return)
-        .def_property(
-            "def_property_setter_return_lambda",
-            &TestProperties::get,
-            [](TestProperties &self, int v) { return self.set_return(v); })
+            "def_property_setter_return_ref", &TestProperties::get, &TestProperties::set_return)
+        .def_property("def_property_setter_return_lambda",
+                      &TestProperties::get,
+                      [](TestProperties &self, int v) { return self.set_return(v); })
         .def_property(
             "def_property_setter_return_cpp_function",
             &TestProperties::get,
-            py::cpp_function(
-                [](TestProperties &self, int v) { return self.set_return(v); }))
+            py::cpp_function([](TestProperties &self, int v) { return self.set_return(v); }))
         .def_property(
             "def_property_setter_return_cpp_function_none",
             &TestProperties::get,
-            py::cpp_function(
-                [](TestProperties &self, int v) { return self.set_return(v); }, py::is_setter()))
+            py::cpp_function([](TestProperties &self, int v) { return self.set_return(v); },
+                             py::is_setter()))
         .def_readonly_static("def_readonly_static", &TestProperties::static_value)
         .def_readwrite_static("def_readwrite_static", &TestProperties::static_value)
         .def_property_static("def_writeonly_static",
@@ -530,14 +532,12 @@ TEST_SUBMODULE(methods_and_attributes, m) {
             "def_property_static",
             [](const py::object &) { return TestProperties::static_get(); },
             [](const py::object &, int v) { TestProperties::static_set(v); })
-        .def_property_static(
-            "def_property_no_setter_static",
-            [](const py::object &) { return TestProperties::static_get(); },
-            {})
-        .def_property_static(
-            "def_property_no_getter_static",
-            {},
-            [](const py::object &, int v) { TestProperties::static_set(v); })
+        .def_property_static("def_property_no_setter_static",
+                             [](const py::object &) { return TestProperties::static_get(); },
+                             {})
+        .def_property_static("def_property_no_getter_static",
+                             {},
+                             [](const py::object &, int v) { TestProperties::static_set(v); })
         .def_property_static(
             "def_property_static_setter_return_ref",
             [](const py::object &) { return TestProperties::static_get(); },
@@ -555,7 +555,8 @@ TEST_SUBMODULE(methods_and_attributes, m) {
             "def_property_static_setter_return_cpp_function_none",
             [](const py::object &) { return TestProperties::static_get(); },
             py::cpp_function(
-                [](const py::object &, int v) { return TestProperties::static_set_return(v); }, py::is_setter()))
+                [](const py::object &, int v) { return TestProperties::static_set_return(v); },
+                py::is_setter()))
         .def_property_static(
             "static_cls",
             [](py::object cls) { return cls; },
@@ -602,7 +603,8 @@ TEST_SUBMODULE(methods_and_attributes, m) {
         .def_readwrite_static("static_rw_copy", &TestPropRVP::sv2, rvp_copy)
         .def_property_readonly_static("static_ro_prop_ref", static_get1)
         .def_property_readonly_static("static_ro_prop_copy", static_get2, rvp_copy)
-        .def_property_readonly_static("static_ro_prop_func", py::cpp_function(static_get2, rvp_copy))
+        .def_property_readonly_static("static_ro_prop_func",
+                                      py::cpp_function(static_get2, rvp_copy))
         .def_property_static("static_rw_prop_ref", static_get1, static_set1)
         .def_property_static("static_rw_prop_copy", static_get2, static_set2, rvp_copy)
         .def_property_static(
