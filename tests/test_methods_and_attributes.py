@@ -463,7 +463,7 @@ def test_property_return_value_policies(access):
     ref.value = 1  # restore original value
 
     if access.startswith("static") or not PYBIND11_TEST_SMART_HOLDER:
-        # TODO: fix smart holder property_cpp_function ignores RVP
+        # TODO: fix smart holder property_cpp_function ignores RVP #6421
         copy = getattr(obj, access + "_copy")
         assert copy.value == 1
         copy.value = 2
