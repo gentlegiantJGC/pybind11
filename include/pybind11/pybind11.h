@@ -1558,6 +1558,7 @@ public:
         return *this;
     }
 
+    /// Uses return_value_policy::reference_internal by default
     template <typename Getter = cpp_function, typename Setter = cpp_function, typename... Extra>
     class_ &def_property(const char *name,
                          Getter &&fget,
@@ -1570,6 +1571,7 @@ public:
         return *this;
     }
 
+    /// Uses return_value_policy::reference by default
     template <typename Getter = cpp_function, typename Setter = cpp_function, typename... Extra>
     class_ &def_property_static(const char *name,
                                 Getter &&fget,
