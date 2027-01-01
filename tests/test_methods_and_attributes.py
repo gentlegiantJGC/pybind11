@@ -178,21 +178,25 @@ def test_properties():
         dummy = instance.def_property_no_getter  # noqa: F841 unused var
     assert NO_GETTER_MSG in str(excinfo.value)
     
-    # Test setters return None
+    # Test setters return
     assert m.TestProperties.def_property_setter_return_ref.fset(instance, 6) is None
     assert instance.def_property_setter_return_ref == 6
     assert m.TestProperties.def_property_setter_return_lambda.fset(instance, 7) is None
     assert instance.def_property_setter_return_lambda == 7
-    assert m.TestProperties.def_property_setter_return_cpp_function.fset(instance, 8) is None
+    assert m.TestProperties.def_property_setter_return_cpp_function.fset(instance, 8) is True
     assert instance.def_property_setter_return_cpp_function == 8
+    assert m.TestProperties.def_property_setter_return_cpp_function_none.fset(instance, 9) is None
+    assert instance.def_property_setter_return_cpp_function_none == 9
     
-    # Test static setters return None
-    assert m.TestProperties.__dict__["def_property_static_setter_return_ref"].fset(m.TestProperties, 9) is None
-    assert instance.def_property_static_setter_return_ref == 9
-    assert m.TestProperties.__dict__["def_property_static_setter_return_lambda"].fset(m.TestProperties, 10) is None
-    assert instance.def_property_static_setter_return_lambda == 10
-    assert m.TestProperties.__dict__["def_property_static_setter_return_cpp_function"].fset(m.TestProperties, 11) is None
-    assert instance.def_property_static_setter_return_cpp_function == 11
+    # Test static setters return
+    assert m.TestProperties.__dict__["def_property_static_setter_return_ref"].fset(m.TestProperties, 10) is None
+    assert instance.def_property_static_setter_return_ref == 10
+    assert m.TestProperties.__dict__["def_property_static_setter_return_lambda"].fset(m.TestProperties, 11) is None
+    assert instance.def_property_static_setter_return_lambda == 11
+    assert m.TestProperties.__dict__["def_property_static_setter_return_cpp_function"].fset(m.TestProperties, 12) is True
+    assert instance.def_property_static_setter_return_cpp_function == 12
+    assert m.TestProperties.__dict__["def_property_static_setter_return_cpp_function_none"].fset(m.TestProperties, 13) is None
+    assert instance.def_property_static_setter_return_cpp_function_none == 13
 
 
 TestPropertiesGetDocstring = (
