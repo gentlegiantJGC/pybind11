@@ -1609,6 +1609,9 @@ private:
                       "call_guard cannot be added to an existing cpp_function.");
         static_assert(0 == detail::constexpr_sum(detail::is_keep_alive<Extra>::value...),
                       "keep_alive cannot be added to an existing cpp_function.");
+        static_assert(0 == detail::constexpr_sum(std::is_same<name, Extra>::value...),
+                      "py::name cannot be added to an existing cpp_function. Pass it to the "
+                      "py::cpp_function constructor instead.");
         auto *rec = get_function_record(f);
         if (rec) {
             // 'extra' field may include a property-specific documentation string
