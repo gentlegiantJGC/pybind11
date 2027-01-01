@@ -1552,9 +1552,9 @@ public:
 
     /// Uses return_value_policy::reference_internal by default
     template <typename Getter = cpp_function, typename... Extra>
-    class_ &def_property_readonly(const char *name, const Getter &fget, const Extra &...extra) {
+    class_ &def_property_readonly(const char *name, Getter &&fget, const Extra &...extra) {
         create_property(name, 
-                        make_getter(fget, extra...), 
+                        make_getter(std::forward<Getter>(fget), extra...), 
                         make_setter(nullptr));
         return *this;
     }
@@ -1562,34 +1562,34 @@ public:
     /// Uses return_value_policy::reference by default
     template <typename Getter = cpp_function, typename... Extra>
     class_ &
-    def_property_readonly_static(const char *name, const Getter &fget, const Extra &...extra) {
+    def_property_readonly_static(const char *name, Getter &&fget, const Extra &...extra) {
         create_property(name, 
-                        make_static_getter(fget, extra...), 
+                        make_static_getter(std::forward<Getter>(fget), extra...), 
                         make_static_setter(nullptr));
         return *this;
     }
 
     template <typename Getter = cpp_function, typename Setter = cpp_function, typename... Extra>
     class_ &def_property(const char *name,
-                         const Getter &fget,
-                         const Setter &fset,
+                         Getter &&fget,
+                         Setter &&fset,
                          const Extra &...extra) {
         validate_shared_extras<Extra...>();
         create_property(name, 
-                        make_getter(fget, extra...), 
-                        make_setter(fset, extra...));
+                        make_getter(std::forward<Getter>(fget), extra...), 
+                        make_setter(std::forward<Setter>(fset), extra...));
         return *this;
     }
 
     template <typename Getter = cpp_function, typename Setter = cpp_function, typename... Extra>
     class_ &def_property_static(const char *name,
-                                const Getter &fget,
-                                const Setter &fset,
+                                Getter &&fget,
+                                Setter &&fset,
                                 const Extra &...extra) {
         validate_shared_extras<Extra...>();
         create_property(name, 
-                        make_static_getter(fget, extra...), 
-                        make_static_setter(fset, extra...));
+                        make_static_getter(std::forward<Getter>(fget), extra...), 
+                        make_static_setter(std::forward<Setter>(fset), extra...));
         return *this;
     }
 
@@ -1656,9 +1656,15 @@ private:
     // If the argument is a function pointer or lambda, create the cpp_function
     
     // function pointer/lambda
-    template <typename Getter, typename... Extra>
-    cpp_function make_getter(const Getter &fget, const Extra &...extra) {
-        return cpp_function(method_adaptor<type>(fget), is_method(*this), return_value_policy::reference_internal, extra...);
+    template <typename Getter, 
+              typename... Extra, 
+              typename = detail::enable_if_t<
+                  !detail::is_same_ignoring_cvref<Getter, cpp_function>::value>>
+    cpp_function make_getter(Getter &&fget, const Extra &...extra) {
+        return cpp_function(method_adaptor<type>(std::forward<Getter>(fget)), 
+                            is_method(*this), 
+                            return_value_policy::reference_internal, 
+                            extra...);
     }
     
     // cpp_function
@@ -1669,9 +1675,15 @@ private:
     }
     
     // function pointer/lambda
-    template <typename Setter, typename... Extra>
-    cpp_function make_setter(const Setter &fset, const Extra &...extra) {
-        return cpp_function(method_adaptor<type>(fset), is_method(*this), is_setter(), extra...);
+    template <typename Setter, 
+              typename... Extra,
+              typename = detail::enable_if_t<
+                  !detail::is_same_ignoring_cvref<Setter, cpp_function>::value>>
+    cpp_function make_setter(Setter &&fset, const Extra &...extra) {
+        return cpp_function(method_adaptor<type>(std::forward(fset)), 
+                            is_method(*this), 
+                            is_setter(), 
+                            extra...);
     }
     
     // cpp_function
@@ -1682,9 +1694,15 @@ private:
     }
 
     // function pointer/lambda
-    template <typename Getter, typename... Extra>
-    cpp_function make_static_getter(const Getter &fget, const Extra &...extra) {
-        return cpp_function(fget, scope(*this), return_value_policy::reference, extra...);
+    template <typename Getter, 
+              typename... Extra, 
+              typename = detail::enable_if_t<
+                  !detail::is_same_ignoring_cvref<Getter, cpp_function>::value>>
+    cpp_function make_static_getter(Getter &&fget, const Extra &...extra) {
+        return cpp_function(std::forward<Getter>(fget), 
+                            scope(*this), 
+                            return_value_policy::reference, 
+                            extra...);
     }
     
     // cpp_function
@@ -1695,9 +1713,12 @@ private:
     }
     
     // function pointer/lambda
-    template <typename Setter, typename... Extra>
-    cpp_function make_static_setter(const Setter &fset, const Extra &...extra) {
-        return cpp_function(fset, scope(*this), is_setter(), extra...);
+    template <typename Setter, 
+              typename... Extra,
+              typename = detail::enable_if_t<
+                  !detail::is_same_ignoring_cvref<Setter, cpp_function>::value>>
+    cpp_function make_static_setter(Setter &&fset, const Extra &...extra) {
+        return cpp_function(std::forward<Getter>(fset), scope(*this), is_setter(), extra...);
     }
     
     // cpp_function
