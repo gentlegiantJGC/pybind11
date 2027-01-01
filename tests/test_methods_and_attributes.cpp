@@ -111,6 +111,48 @@ struct TestPropertiesOverride : TestProperties {
 };
 int TestPropertiesOverride::static_value = 99;
 
+struct ForwardedProperties {
+    int value = 1;
+    static int static_value;
+};
+int ForwardedProperties::static_value = 1;
+
+// Move-only callables. (Functors, because C++11 lambdas cannot capture by move.)
+struct MoveOnlyGetter {
+    std::unique_ptr<int> offset;
+    explicit MoveOnlyGetter(int offset) : offset(new int(offset)) {}
+    int operator()(const ForwardedProperties &self) const { return self.value + *offset; }
+};
+
+struct MoveOnlyStaticGetter {
+    std::unique_ptr<int> offset;
+    explicit MoveOnlyStaticGetter(int offset) : offset(new int(offset)) {}
+    int operator()(const py::object &) const {
+        return ForwardedProperties::static_value + *offset;
+    }
+};
+
+// The setters also have a non-const call operator, like a mutable lambda.
+struct MoveOnlySetter {
+    std::unique_ptr<int> offset;
+    int last = 0;
+    explicit MoveOnlySetter(int offset) : offset(new int(offset)) {}
+    void operator()(ForwardedProperties &self, int v) {
+        last = v + *offset;
+        self.value = last;
+    }
+};
+
+struct MoveOnlyStaticSetter {
+    std::unique_ptr<int> offset;
+    int last = 0;
+    explicit MoveOnlyStaticSetter(int offset) : offset(new int(offset)) {}
+    void operator()(const py::object &, int v) {
+        last = v + *offset;
+        ForwardedProperties::static_value = last;
+    }
+};
+
 struct TestPropRVP {
     UserType v1{1};
     UserType v2{1};
@@ -518,6 +560,16 @@ TEST_SUBMODULE(methods_and_attributes, m) {
         .def(py::init<>())
         .def_readonly("def_readonly", &TestPropertiesOverride::value)
         .def_readonly_static("def_readonly_static", &TestPropertiesOverride::static_value);
+
+    // test_properties_forward_callables
+    // These must compile: getters and setters are forwarded, not taken by const reference.
+    py::class_<ForwardedProperties>(m, "ForwardedProperties")
+        .def(py::init<>())
+        .def_property_readonly("readonly", MoveOnlyGetter(10))
+        .def_property("readwrite", MoveOnlyGetter(20), MoveOnlySetter(1))
+        .def_property_readonly_static("readonly_static", MoveOnlyStaticGetter(10))
+        .def_property_static(
+            "readwrite_static", MoveOnlyStaticGetter(20), MoveOnlyStaticSetter(1));
 
     auto static_get1 = [](const py::object &) -> const UserType & { return TestPropRVP::sv1; };
     auto static_get2 = [](const py::object &) -> const UserType & { return TestPropRVP::sv2; };

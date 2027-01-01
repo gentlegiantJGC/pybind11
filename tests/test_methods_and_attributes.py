@@ -349,6 +349,19 @@ def test_static_properties():
     assert NO_DELETER_MSG in str(excinfo.value)
 
 
+def test_properties_forward_callables():
+    """Move-only getters and setters are accepted, including setters with mutable state"""
+
+    instance = m.ForwardedProperties()
+    instance.readwrite = 5
+    assert instance.readonly == 16
+    assert instance.readwrite == 26
+
+    m.ForwardedProperties.readwrite_static = 6
+    assert m.ForwardedProperties.readonly_static == 17
+    assert m.ForwardedProperties.readwrite_static == 27
+
+
 def test_static_cls():
     """Static property getter and setters expect the type object as the their only argument"""
 
