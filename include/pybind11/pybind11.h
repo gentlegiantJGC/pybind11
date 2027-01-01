@@ -1601,7 +1601,7 @@ private:
     }
 
     void create_property(const char *name, const cpp_function &fget, const cpp_function &fset) {
-        auto rec_active = get_function_record(fget);
+        auto *rec_active = get_function_record(fget);
         if (!rec_active) {
             rec_active = get_function_record(fset);
         }
@@ -1617,7 +1617,7 @@ private:
                       "call_guard cannot be added to an existing cpp_function.");
         static_assert(0 == detail::constexpr_sum(detail::is_keep_alive<Extra>::value...),
                       "keep_alive cannot be added to an existing cpp_function.");
-        auto rec = get_function_record(f);
+        auto *rec = get_function_record(f);
         if (rec) {
             // 'extra' field may include a property-specific documentation string
             char *doc_prev = rec->doc;
