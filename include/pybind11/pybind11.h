@@ -1500,6 +1500,7 @@ public:
     class_ &def_readwrite(const char *name, D C::*pm, const Extra &...extra) {
         static_assert(std::is_same<C, type>::value || std::is_base_of<C, type>::value,
                       "def_readwrite() requires a class member (or base class member)");
+        validate_property_cpp_function_extras<Extra...>();
         validate_shared_extras<Extra...>();
         create_property(
             name,
@@ -1514,6 +1515,7 @@ public:
     class_ &def_readonly(const char *name, const D C::*pm, const Extra &...extra) {
         static_assert(std::is_same<C, type>::value || std::is_base_of<C, type>::value,
                       "def_readonly() requires a class member (or base class member)");
+        validate_property_cpp_function_extras<Extra...>();
         def_property_readonly(name,
                               property_cpp_function<type, D>::readonly(pm, *this),
                               return_value_policy::reference_internal,
@@ -1577,6 +1579,23 @@ public:
     }
 
 private:
+    // Some extra arguments are not supported in def_readonly and def_readwrite.
+    // TODO: remove this when property_cpp_function supports extra.
+    template <typename... Extra>
+    static void validate_property_cpp_function_extras() {
+        static_assert(0 == detail::constexpr_sum(std::is_base_of<arg, Extra>::value...),
+                      "py::arg is not supported by def_readonly and def_read_write. "
+                      "Use a cpp_function instead.");
+        static_assert(0 == detail::constexpr_sum(detail::is_call_guard<Extra>::value...),
+                      "call_guard is not supported by def_readonly and def_read_write. "
+                      "Use a cpp_function instead.");
+        static_assert(0 == detail::constexpr_sum(detail::is_keep_alive<Extra>::value...),
+                      "keep_alive is not supported by def_readonly and def_read_write. "
+                      "Use a cpp_function instead.");
+        static_assert(0 == detail::constexpr_sum(std::is_same<name, Extra>::value...),
+                      "py::name is not supported by def_readonly and def_read_write. "
+                      "Use a cpp_function instead.");
+
     /// Some shared extra arguments are not allowed because
     /// it is ambiguous if they refer to the getter or setter.
     template <typename... Extra>
