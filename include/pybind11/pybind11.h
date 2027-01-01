@@ -1524,6 +1524,9 @@ public:
     class_ &def_readonly(const char *name, const D C::*pm, const Extra &...extra) {
         static_assert(std::is_same<C, type>::value || std::is_base_of<C, type>::value,
                       "def_readonly() requires a class member (or base class member)");
+        static_assert(0 == detail::constexpr_sum(detail::is_call_guard<Extra>::value...),
+                      "call_guard is not supported in def_readonly. Use "
+                      "def_property_readonly with a py::cpp_function instead.");
         create_property(name,
                         property_cpp_function<type, D>::readonly(pm, *this, extra...),
                         cpp_function(nullptr));
