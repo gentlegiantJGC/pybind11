@@ -1680,7 +1680,7 @@ private:
               typename = detail::enable_if_t<
                   !detail::is_same_ignoring_cvref<Setter, cpp_function>::value>>
     cpp_function make_setter(Setter &&fset, const Extra &...extra) {
-        return cpp_function(method_adaptor<type>(std::forward(fset)), 
+        return cpp_function(method_adaptor<type>(std::forward<Setter>(fset)), 
                             is_method(*this), 
                             is_setter(), 
                             extra...);
@@ -1708,7 +1708,7 @@ private:
     // cpp_function
     template <typename... Extra>
     cpp_function make_static_getter(const cpp_function &fget, const Extra &...extra) {
-        extend_function_record(fget, /*scope(*this)*/, extra...);
+        extend_function_record(fget, /*scope(*this),*/ extra...);
         return fget;
     }
     
@@ -1718,7 +1718,7 @@ private:
               typename = detail::enable_if_t<
                   !detail::is_same_ignoring_cvref<Setter, cpp_function>::value>>
     cpp_function make_static_setter(Setter &&fset, const Extra &...extra) {
-        return cpp_function(std::forward<Getter>(fset), scope(*this), is_setter(), extra...);
+        return cpp_function(std::forward<Setter>(fset), scope(*this), is_setter(), extra...);
     }
     
     // cpp_function
