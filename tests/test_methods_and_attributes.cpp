@@ -585,6 +585,10 @@ TEST_SUBMODULE(methods_and_attributes, m) {
     // test_property_return_value_policies
     py::class_<TestPropRVP>(m, "TestPropRVP")
         .def(py::init<>())
+        .def_readonly("ro_ref", &TestPropRVP::v1)
+        .def_readonly("ro_copy", &TestPropRVP::v2, rvp_copy)
+        .def_readwrite("rw_ref", &TestPropRVP::v1)
+        .def_readwrite("rw_copy", &TestPropRVP::v2, rvp_copy)
         .def_property_readonly("ro_prop_ref", &TestPropRVP::get1)
         .def_property_readonly("ro_prop_copy", &TestPropRVP::get2, rvp_copy)
         .def_property_readonly("ro_prop_func", py::cpp_function(&TestPropRVP::get2, rvp_copy))
@@ -592,6 +596,10 @@ TEST_SUBMODULE(methods_and_attributes, m) {
         .def_property("rw_prop_copy", &TestPropRVP::get2, &TestPropRVP::set2, rvp_copy)
         .def_property(
             "rw_prop_func", py::cpp_function(&TestPropRVP::get2, rvp_copy), &TestPropRVP::set2)
+        .def_readonly_static("static_ro_ref", &TestPropRVP::sv1)
+        .def_readonly_static("static_ro_copy", &TestPropRVP::sv2, rvp_copy)
+        .def_readwrite_static("static_rw_ref", &TestPropRVP::sv1)
+        .def_readwrite_static("static_rw_copy", &TestPropRVP::sv2, rvp_copy)
         .def_property_readonly_static("static_ro_prop_ref", static_get1)
         .def_property_readonly_static("static_ro_prop_copy", static_get2, rvp_copy)
         .def_property_readonly_static("static_ro_prop_func", py::cpp_function(static_get2, rvp_copy))
