@@ -1577,7 +1577,8 @@ public:
     /// Uses return_value_policy::reference unless overridden or getter is cpp_function
     template <typename Getter = cpp_function, typename... Extra>
     class_ &def_property_readonly_static(const char *name, Getter &&fget, const Extra &...extra) {
-        validate_static_extras<Extra...>();
+        static_assert(0 == detail::constexpr_sum(detail::is_keep_alive<Extra>::value...),
+                      "keep_alive is not supported on static properties.");
         create_property(name,
                         make_static_getter(std::forward<Getter>(fget), extra...),
                         make_static_setter(nullptr));
@@ -1598,7 +1599,6 @@ public:
     template <typename Getter = cpp_function, typename Setter = cpp_function, typename... Extra>
     class_ &
     def_property_static(const char *name, Getter &&fget, Setter &&fset, const Extra &...extra) {
-        validate_static_extras<Extra...>();
         validate_shared_extras<Extra...>();
         create_property(name,
                         make_static_getter(std::forward<Getter>(fget), extra...),
@@ -1638,13 +1638,6 @@ private:
         static_assert(0 == detail::constexpr_sum(detail::is_keep_alive<Extra>::value...),
                       "keep_alive applied ambiguously to getter and setter. Use a "
                       "py::cpp_function instead.");
-    }
-    
-    /// Some static extra arguments are not allowed.
-    template <typename... Extra>
-    static void validate_static_extras() {
-        static_assert(0 == detail::constexpr_sum(detail::is_keep_alive<Extra>::value...),
-                      "keep_alive is not supported on static properties.");
     }
 
     void create_property(const char *name, const cpp_function &fget, const cpp_function &fset) {
