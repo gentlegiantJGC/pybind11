@@ -484,15 +484,15 @@ TEST_SUBMODULE(methods_and_attributes, m) {
             [](const py::object &, int v) { TestProperties::static_set(v); })
         .def_property_static(
             "def_property_static_setter_return_ref",
-            &TestProperties::static_get,
+            [](const py::object &) { return TestProperties::static_get(); },
             &TestProperties::static_set_return)
         .def_property_static(
             "def_property_static_setter_return_lambda",
-            &TestProperties::static_get,
+            [](const py::object &) { return TestProperties::static_get(); },
             [](const py::object &, int v) { return TestProperties::static_set_return(v); })
         .def_property_static(
             "def_property_static_setter_return_cpp_function",
-            &TestProperties::static_get,
+            [](const py::object &) { return TestProperties::static_get(); },
             py::cpp_function(
                 [](const py::object &, int v) { return TestProperties::static_set_return(v); }))
         .def_property_static(
