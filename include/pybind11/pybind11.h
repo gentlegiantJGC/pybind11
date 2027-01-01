@@ -1538,7 +1538,7 @@ public:
         return *this;
     }
 
-    /// Uses return_value_policy::reference_internal unless overridden in extra or getter is cpp_function 
+    /// Uses return_value_policy::reference_internal unless overridden or getter is cpp_function
     template <typename Getter = cpp_function, typename... Extra>
     class_ &def_property_readonly(const char *name, Getter &&fget, const Extra &...extra) {
         create_property(
@@ -1546,7 +1546,7 @@ public:
         return *this;
     }
 
-    /// Uses return_value_policy::reference unless overridden in extra or getter is cpp_function 
+    /// Uses return_value_policy::reference unless overridden or getter is cpp_function
     template <typename Getter = cpp_function, typename... Extra>
     class_ &def_property_readonly_static(const char *name, Getter &&fget, const Extra &...extra) {
         create_property(name,
@@ -1555,7 +1555,7 @@ public:
         return *this;
     }
 
-    /// Uses return_value_policy::reference_internal unless overridden in extra or getter is cpp_function 
+    /// Uses return_value_policy::reference_internal unless overridden or getter is cpp_function
     template <typename Getter = cpp_function, typename Setter = cpp_function, typename... Extra>
     class_ &def_property(const char *name, Getter &&fget, Setter &&fset, const Extra &...extra) {
         validate_shared_extras<Extra...>();
@@ -1565,7 +1565,7 @@ public:
         return *this;
     }
 
-    /// Uses return_value_policy::reference unless overridden in extra or getter is cpp_function 
+    /// Uses return_value_policy::reference unless overridden or getter is cpp_function
     template <typename Getter = cpp_function, typename Setter = cpp_function, typename... Extra>
     class_ &
     def_property_static(const char *name, Getter &&fget, Setter &&fset, const Extra &...extra) {
