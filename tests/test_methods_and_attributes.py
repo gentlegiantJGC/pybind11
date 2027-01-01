@@ -305,13 +305,13 @@ def test_static_properties():
     
     # Test static setters return
     assert m.TestProperties.__dict__["def_property_static_setter_return_ref"].fset(m.TestProperties, 8) is None
-    assert instance.def_property_static_setter_return_ref == 8
+    assert m.TestProperties.def_property_static_setter_return_ref == 8
     assert m.TestProperties.__dict__["def_property_static_setter_return_lambda"].fset(m.TestProperties, 9) is None
-    assert instance.def_property_static_setter_return_lambda == 9
+    assert m.TestProperties.def_property_static_setter_return_lambda == 9
     assert m.TestProperties.__dict__["def_property_static_setter_return_cpp_function"].fset(m.TestProperties, 10) is True
-    assert instance.def_property_static_setter_return_cpp_function == 10
+    assert m.TestProperties.def_property_static_setter_return_cpp_function == 10
     assert m.TestProperties.__dict__["def_property_static_setter_return_cpp_function_none"].fset(m.TestProperties, 11) is None
-    assert instance.def_property_static_setter_return_cpp_function_none == 11
+    assert m.TestProperties.def_property_static_setter_return_cpp_function_none == 11
 
     # Static property read and write via instance
     instance = m.TestProperties()
