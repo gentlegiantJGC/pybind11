@@ -118,6 +118,27 @@ def test_keep_alive_return_value(capture):
     """
     )
 
+    # Static getters receive the class, which would keep the child alive forever. Call the getter
+    # with an instance instead, so that the child can be released.
+    static_getter = m.Parent.__dict__["staticChildKeepAlive"].fget
+    with capture:
+        p = m.Parent()
+    assert capture == "Allocating parent."
+    with capture:
+        static_getter(p)
+        assert ConstructorStats.detail_reg_inst() == n_inst + 2
+    assert capture == "Allocating child."
+    with capture:
+        del p
+        assert ConstructorStats.detail_reg_inst() == n_inst
+    assert (
+        capture
+        == """
+        Releasing parent.
+        Releasing child.
+    """
+    )
+
     p = m.Parent()
     assert ConstructorStats.detail_reg_inst() == n_inst + 1
     with capture:
