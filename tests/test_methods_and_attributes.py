@@ -187,16 +187,6 @@ def test_properties():
     assert instance.def_property_setter_return_cpp_function == 8
     assert m.TestProperties.def_property_setter_return_cpp_function_none.fset(instance, 9) is None
     assert instance.def_property_setter_return_cpp_function_none == 9
-    
-    # Test static setters return
-    assert m.TestProperties.__dict__["def_property_static_setter_return_ref"].fset(m.TestProperties, 10) is None
-    assert instance.def_property_static_setter_return_ref == 10
-    assert m.TestProperties.__dict__["def_property_static_setter_return_lambda"].fset(m.TestProperties, 11) is None
-    assert instance.def_property_static_setter_return_lambda == 11
-    assert m.TestProperties.__dict__["def_property_static_setter_return_cpp_function"].fset(m.TestProperties, 12) is True
-    assert instance.def_property_static_setter_return_cpp_function == 12
-    assert m.TestProperties.__dict__["def_property_static_setter_return_cpp_function_none"].fset(m.TestProperties, 13) is None
-    assert instance.def_property_static_setter_return_cpp_function_none == 13
 
 
 TestPropertiesGetDocstring = (
@@ -312,6 +302,16 @@ def test_static_properties():
     with pytest.raises(AttributeError) as excinfo:
         dummy = m.TestProperties.def_property_no_getter_static
     assert NO_GETTER_MSG in str(excinfo.value)
+    
+    # Test static setters return
+    assert m.TestProperties.__dict__["def_property_static_setter_return_ref"].fset(m.TestProperties, 8) is None
+    assert instance.def_property_static_setter_return_ref == 8
+    assert m.TestProperties.__dict__["def_property_static_setter_return_lambda"].fset(m.TestProperties, 9) is None
+    assert instance.def_property_static_setter_return_lambda == 9
+    assert m.TestProperties.__dict__["def_property_static_setter_return_cpp_function"].fset(m.TestProperties, 10) is True
+    assert instance.def_property_static_setter_return_cpp_function == 10
+    assert m.TestProperties.__dict__["def_property_static_setter_return_cpp_function_none"].fset(m.TestProperties, 11) is None
+    assert instance.def_property_static_setter_return_cpp_function_none == 11
 
     # Static property read and write via instance
     instance = m.TestProperties()
