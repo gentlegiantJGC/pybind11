@@ -456,7 +456,7 @@ def test_property_return_value_policies(access):
     assert ref.value == 1
     ref.value = 2
     assert getattr(obj, access + "_ref").value == 2
-    ref.value = 1 # restore original value
+    ref.value = 1  # restore original value
 
     copy = getattr(obj, access + "_copy")
     assert copy.value == 1
