@@ -791,6 +791,14 @@ void raise_from(PyObject *type, const char *message);
 /// caused by the original error.
 void raise_from(error_already_set &err, PyObject *type, const char *message);
 
+PYBIND11_NAMESPACE_BEGIN(detail)
+
+// Clear the current Python error if it matches one of the expected exception types.
+// Throw error_already_set for any other error. Do nothing if no error is set.
+void clear_matching_error_or_throw(std::initializer_list<PyObject *> expected);
+
+PYBIND11_NAMESPACE_END(detail)
+
 /** \defgroup python_builtins const_name
     Unless stated otherwise, the following C++ functions behave the same
     as their Python counterparts.
@@ -1419,9 +1427,21 @@ inline bool PyUnicode_Check_Permissive(PyObject *o) {
 #    define PYBIND11_STR_CHECK_FUN PyUnicode_Check
 #endif
 
+// The stable ABI does not export PyClassMethod_Type. On GraalPy, its address can
+// differ from the interpreter's classmethod type.
+#if defined(Py_LIMITED_API) || defined(GRAALVM_PYTHON)
+PyTypeObject *get_classmethod_type(); // detail/class-inl.h
+inline bool PyClassMethod_Check(PyObject *o) {
+    return PyObject_TypeCheck(o, get_classmethod_type());
+}
+#else
+inline bool PyClassMethod_Check(PyObject *o) { return PyObject_TypeCheck(o, &PyClassMethod_Type); }
+#endif
+
 #if !defined(Py_LIMITED_API)
 inline bool PyStaticMethod_Check(PyObject *o) { return Py_TYPE(o) == &PyStaticMethod_Type; }
 inline PyObject *PyStaticMethod_New(PyObject *callable) { return ::PyStaticMethod_New(callable); }
+inline PyObject *PyClassMethod_New(PyObject *callable) { return ::PyClassMethod_New(callable); }
 #else
 // PyStaticMethod_Type is not exported by the stable ABI.
 PyTypeObject *get_staticmethod_type(); // detail/class-inl.h
@@ -1429,6 +1449,10 @@ inline bool PyStaticMethod_Check(PyObject *o) { return Py_TYPE(o) == get_staticm
 inline PyObject *PyStaticMethod_New(PyObject *callable) {
     return PyObject_CallFunctionObjArgs(
         reinterpret_cast<PyObject *>(get_staticmethod_type()), callable, nullptr);
+}
+inline PyObject *PyClassMethod_New(PyObject *callable) {
+    return PyObject_CallFunctionObjArgs(
+        reinterpret_cast<PyObject *>(get_classmethod_type()), callable, nullptr);
 }
 #endif
 
@@ -2430,6 +2454,14 @@ public:
                         object,
                         detail::PyStaticMethod_Check,
                         detail::PyStaticMethod_New)
+};
+
+class classmethod : public object {
+public:
+    PYBIND11_OBJECT_CVT(classmethod,
+                        object,
+                        detail::PyClassMethod_Check,
+                        detail::PyClassMethod_New)
 };
 
 class buffer : public object {
