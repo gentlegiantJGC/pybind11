@@ -1502,11 +1502,11 @@ public:
                       "def_readwrite() requires a class member (or base class member)");
         validate_shared_extras<Extra...>();
         create_property(name,
-                        make_getter(property_cpp_function<type, D>::read(pm, *this), 
-                                    return_value_policy::reference_internal, 
+                        make_getter(property_cpp_function<type, D>::read(pm, *this),
+                                    return_value_policy::reference_internal,
                                     extra...),
-                        make_setter(property_cpp_function<type, D>::write(pm, *this), 
-                                    is_setter(), 
+                        make_setter(property_cpp_function<type, D>::write(pm, *this),
+                                    is_setter(),
                                     extra...));
         return *this;
     }
