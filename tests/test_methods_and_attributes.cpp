@@ -506,6 +506,10 @@ TEST_SUBMODULE(methods_and_attributes, m) {
                                py::cpp_function(&TestProperties::get),
                                "Function doc")
         .def_property("def_property_writeonly_doc", nullptr, &TestProperties::set, "Setter doc")
+        .def_property("def_property_name",
+                      &TestProperties::get,
+                      &TestProperties::set,
+                      py::name("property_name"))
         .def_property("def_property_impossible", nullptr, nullptr)
         .def_property("def_property_no_setter", &TestProperties::get, {})
         .def_property("def_property_no_getter", {}, &TestProperties::set)
@@ -539,6 +543,11 @@ TEST_SUBMODULE(methods_and_attributes, m) {
             "def_property_static",
             [](const py::object &) { return TestProperties::static_get(); },
             [](const py::object &, int v) { TestProperties::static_set(v); })
+        .def_property_static(
+            "def_property_static_name",
+            [](const py::object &) { return TestProperties::static_get(); },
+            [](const py::object &, int v) { TestProperties::static_set(v); },
+            py::name("static_property_name"))
         .def_property_static("def_property_no_setter_static",
                              [](const py::object &) { return TestProperties::static_get(); },
                              {})

@@ -260,6 +260,17 @@ def test_properties_docstring():
     )
     assert m.TestProperties.def_property_writeonly_doc.__doc__ == "Setter doc"
 
+    # py::name applies to both the getter and the setter
+    prop = m.TestProperties.def_property_name
+    assert prop.fget.__name__ == "property_name"
+    assert prop.fset.__name__ == "property_name"
+    assert prop.fget.__doc__.strip() == "property_name" + TestPropertiesGetDocstring
+    assert prop.fset.__doc__.strip() == "property_name" + TestPropertiesSetDocstring
+
+    static_prop = m.TestProperties.__dict__["def_property_static_name"]
+    assert static_prop.fget.__name__ == "static_property_name"
+    assert static_prop.fset.__name__ == "static_property_name"
+
 
 @pytest.mark.xfail(
     reason="The signature of a cpp_function without is_method is fixed at construction",
