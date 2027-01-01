@@ -101,6 +101,10 @@ struct TestProperties {
 };
 int TestProperties::static_value = 1;
 
+static bool TestProperties_static_set_return(const py::object &, int v) {
+    return TestProperties::static_set_return(v);
+}
+
 struct TestPropertiesOverride : TestProperties {
     int value = 99;
     static int static_value;
@@ -490,7 +494,7 @@ TEST_SUBMODULE(methods_and_attributes, m) {
         .def_property_static(
             "def_property_static_setter_return_ref",
             [](const py::object &) { return TestProperties::static_get(); },
-            &TestProperties::static_set_return)
+            &TestProperties_static_set_return)
         .def_property_static(
             "def_property_static_setter_return_lambda",
             [](const py::object &) { return TestProperties::static_get(); },
