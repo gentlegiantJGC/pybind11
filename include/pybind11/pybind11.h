@@ -1563,7 +1563,7 @@ public:
             name, [pm](const object &) -> const D & { return *pm; }, extra...);
         return *this;
     }
-    
+
     // Getter and Setter types default to cpp_function to support constructing from {}
 
     /// Uses return_value_policy::reference_internal unless overridden or getter is cpp_function
