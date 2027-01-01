@@ -1019,23 +1019,19 @@ using must_be_member_function_pointer = enable_if_t<std::is_member_pointer<PM>::
 // However, this implementation works as-is (and safely) for smart_holder std::shared_ptr members.
 template <typename T, typename D>
 struct property_cpp_function_classic {
-    template <typename PM, typename... Extra, must_be_member_function_pointer<PM> = 0>
-    static cpp_function readonly(PM pm, const handle &hdl, const Extra &...extra) {
-        return cpp_function([pm](const T &c) -> const D & { return c.*pm; },
-                            is_method(hdl),
-                            return_value_policy::reference_internal,
-                            extra...);
+    template <typename PM, must_be_member_function_pointer<PM> = 0>
+    static cpp_function readonly(PM pm, const handle &hdl) {
+        return cpp_function([pm](const T &c) -> const D & { return c.*pm; }, is_method(hdl));
     }
 
-    template <typename PM, typename... Extra, must_be_member_function_pointer<PM> = 0>
-    static cpp_function read(PM pm, const handle &hdl, const Extra &...extra) {
-        return readonly(pm, hdl, extra...);
+    template <typename PM, must_be_member_function_pointer<PM> = 0>
+    static cpp_function read(PM pm, const handle &hdl) {
+        return readonly(pm, hdl);
     }
 
-    template <typename PM, typename... Extra, must_be_member_function_pointer<PM> = 0>
-    static cpp_function write(PM pm, const handle &hdl, const Extra &...extra) {
-        return cpp_function([pm](T &c, const D &value) { c.*pm = value; }, is_method(hdl), is_setter(), extra...);
-    }
+    template <typename PM, must_be_member_function_pointer<PM> = 0>
+    static cpp_function write(PM pm, const handle &hdl) {
+        return cpp_function([pm](T &c, const D &value) { c.*pm = value; }, is_method(hdl));
 };
 
 PYBIND11_NAMESPACE_END(detail)
@@ -1069,8 +1065,8 @@ template <typename T, typename D>
 struct property_cpp_function_sh_raw_ptr_member {
     using drp = typename std::remove_pointer<D>::type;
 
-    template <typename PM, typename... Extra, must_be_member_function_pointer<PM> = 0>
-    static cpp_function readonly(PM pm, const handle &hdl, const Extra &...extra) {
+    template <typename PM, must_be_member_function_pointer<PM> = 0>
+    static cpp_function readonly(PM pm, const handle &hdl) {
         type_info *tinfo = get_type_info(typeid(T), /*throw_if_missing=*/true);
         if (tinfo->holder_enum_v == holder_enum_t::smart_holder) {
             return cpp_function(
@@ -1081,28 +1077,24 @@ struct property_cpp_function_sh_raw_ptr_member {
                     D ptr = (*c_sp).*pm;
                     return std::shared_ptr<drp>(c_sp, ptr);
                 },
-                is_method(hdl),
-                return_value_policy::reference_internal,
-                extra...);
+                is_method(hdl));
         }
-        return property_cpp_function_classic<T, D>::readonly(pm, hdl, extra...);
+        return property_cpp_function_classic<T, D>::readonly(pm, hdl);
     }
 
-    template <typename PM, typename... Extra, must_be_member_function_pointer<PM> = 0>
-    static cpp_function read(PM pm, const handle &hdl, const Extra &...extra) {
-        return readonly(pm, hdl, extra...);
+    template <typename PM, must_be_member_function_pointer<PM> = 0>
+    static cpp_function read(PM pm, const handle &hdl) {
+        return readonly(pm, hdl);
     }
 
-    template <typename PM, typename... Extra, must_be_member_function_pointer<PM> = 0>
-    static cpp_function write(PM pm, const handle &hdl, const Extra &...extra) {
+    template <typename PM, must_be_member_function_pointer<PM> = 0>
+    static cpp_function write(PM pm, const handle &hdl) {
         type_info *tinfo = get_type_info(typeid(T), /*throw_if_missing=*/true);
         if (tinfo->holder_enum_v == holder_enum_t::smart_holder) {
             return cpp_function([pm](T &c, D value) { c.*pm = std::forward<D>(std::move(value)); },
-                                is_method(hdl),
-                                is_setter(),
-                                extra...);
+                                is_method(hdl));
         }
-        return property_cpp_function_classic<T, D>::write(pm, hdl, extra...);
+        return property_cpp_function_classic<T, D>::write(pm, hdl);
     }
 };
 
@@ -1113,8 +1105,8 @@ struct property_cpp_function_sh_raw_ptr_member {
 // This prevents disowning of the Python object owning the member.
 template <typename T, typename D>
 struct property_cpp_function_sh_member_held_by_value {
-    template <typename PM, typename... Extra, must_be_member_function_pointer<PM> = 0>
-    static cpp_function readonly(PM pm, const handle &hdl, const Extra &...extra) {
+    template <typename PM, must_be_member_function_pointer<PM> = 0>
+    static cpp_function readonly(PM pm, const handle &hdl) {
         type_info *tinfo = get_type_info(typeid(T), /*throw_if_missing=*/true);
         if (tinfo->holder_enum_v == holder_enum_t::smart_holder) {
             return cpp_function(
@@ -1126,15 +1118,13 @@ struct property_cpp_function_sh_member_held_by_value {
                     return std::shared_ptr<typename std::add_const<D>::type>(c_sp,
                                                                              &(c_sp.get()->*pm));
                 },
-                is_method(hdl),
-                return_value_policy::reference_internal,
-                extra...);
+                is_method(hdl));
         }
-        return property_cpp_function_classic<T, D>::readonly(pm, hdl, extra...);
+        return property_cpp_function_classic<T, D>::readonly(pm, hdl);
     }
 
-    template <typename PM, typename... Extra, must_be_member_function_pointer<PM> = 0>
-    static cpp_function read(PM pm, const handle &hdl, const Extra &...extra) {
+    template <typename PM, must_be_member_function_pointer<PM> = 0>
+    static cpp_function read(PM pm, const handle &hdl) {
         type_info *tinfo = get_type_info(typeid(T), /*throw_if_missing=*/true);
         if (tinfo->holder_enum_v == holder_enum_t::smart_holder) {
             return cpp_function(
@@ -1144,20 +1134,18 @@ struct property_cpp_function_sh_member_held_by_value {
                             c_hdl);
                     return std::shared_ptr<D>(c_sp, &(c_sp.get()->*pm));
                 },
-                is_method(hdl),
-                return_value_policy::reference_internal,
-                extra...);
+                is_method(hdl));
         }
-        return property_cpp_function_classic<T, D>::read(pm, hdl, extra...);
+        return property_cpp_function_classic<T, D>::read(pm, hdl);
     }
 
-    template <typename PM, typename... Extra, must_be_member_function_pointer<PM> = 0>
-    static cpp_function write(PM pm, const handle &hdl, const Extra &...extra) {
+    template <typename PM, must_be_member_function_pointer<PM> = 0>
+    static cpp_function write(PM pm, const handle &hdl) {
         type_info *tinfo = get_type_info(typeid(T), /*throw_if_missing=*/true);
         if (tinfo->holder_enum_v == holder_enum_t::smart_holder) {
-            return cpp_function([pm](T &c, const D &value) { c.*pm = value; }, is_method(hdl), is_setter(), extra...);
+            return cpp_function([pm](T &c, const D &value) { c.*pm = value; }, is_method(hdl));
         }
-        return property_cpp_function_classic<T, D>::write(pm, hdl, extra...);
+        return property_cpp_function_classic<T, D>::write(pm, hdl);
     }
 };
 
@@ -1170,15 +1158,15 @@ struct property_cpp_function_sh_member_held_by_value {
 // the unique_ptr member is deemed highly prone to misunderstandings.
 template <typename T, typename D>
 struct property_cpp_function_sh_unique_ptr_member {
-    template <typename PM, typename... Extra, must_be_member_function_pointer<PM> = 0>
-    static cpp_function readonly(PM, const handle &, const Extra &...) {
+    template <typename PM, must_be_member_function_pointer<PM> = 0>
+    static cpp_function readonly(PM, const handle &) {
         static_assert(!is_instantiation<std::unique_ptr, D>::value,
                       "def_readonly cannot be used for std::unique_ptr members.");
         return cpp_function{}; // Unreachable.
     }
 
-    template <typename PM, typename... Extra, must_be_member_function_pointer<PM> = 0>
-    static cpp_function read(PM pm, const handle &hdl, const Extra &...extra) {
+    template <typename PM, must_be_member_function_pointer<PM> = 0>
+    static cpp_function read(PM pm, const handle &hdl) {
         type_info *tinfo = get_type_info(typeid(T), /*throw_if_missing=*/true);
         if (tinfo->holder_enum_v == holder_enum_t::smart_holder) {
             return cpp_function(
@@ -1188,16 +1176,14 @@ struct property_cpp_function_sh_unique_ptr_member {
                             c_hdl);
                     return D{std::move(c_sp.get()->*pm)};
                 },
-                is_method(hdl),
-                return_value_policy::reference_internal,
-                extra...);
+                is_method(hdl));
         }
-        return property_cpp_function_classic<T, D>::read(pm, hdl, extra...);
+        return property_cpp_function_classic<T, D>::read(pm, hdl);
     }
 
-    template <typename PM, typename... Extra, must_be_member_function_pointer<PM> = 0>
-    static cpp_function write(PM pm, const handle &hdl, const Extra &...extra) {
-        return cpp_function([pm](T &c, D &&value) { c.*pm = std::move(value); }, is_method(hdl), is_setter(), extra...);
+    template <typename PM, must_be_member_function_pointer<PM> = 0>
+    static cpp_function write(PM pm, const handle &hdl) {
+        return cpp_function([pm](T &c, D &&value) { c.*pm = std::move(value); }, is_method(hdl));
     }
 };
 
