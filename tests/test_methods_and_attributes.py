@@ -240,6 +240,14 @@ def test_properties_docstring():
         == TestPropertiesSetDocstring
     )
 
+    # User docstrings: from the getter, or from the setter if there is no getter
+    assert m.TestProperties.def_readwrite_doc.__doc__ == "Member doc"
+    assert (
+        m.TestProperties.def_property_readonly_cpp_function_doc.__doc__
+        == "Function doc"
+    )
+    assert m.TestProperties.def_property_writeonly_doc.__doc__ == "Setter doc"
+
 
 @pytest.mark.xfail(
     reason="The signature of a cpp_function without is_method is fixed at construction",

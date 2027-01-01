@@ -488,6 +488,11 @@ TEST_SUBMODULE(methods_and_attributes, m) {
         .def_property("def_property_cpp_function",
                       py::cpp_function(&TestProperties::get),
                       py::cpp_function(&TestProperties::set))
+        .def_readwrite("def_readwrite_doc", &TestProperties::value, "Member doc")
+        .def_property_readonly("def_property_readonly_cpp_function_doc",
+                               py::cpp_function(&TestProperties::get),
+                               "Function doc")
+        .def_property("def_property_writeonly_doc", nullptr, &TestProperties::set, "Setter doc")
         .def_property("def_property_impossible", nullptr, nullptr)
         .def_property("def_property_no_setter", &TestProperties::get, {})
         .def_property("def_property_no_getter", {}, &TestProperties::set)

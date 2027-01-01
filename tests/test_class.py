@@ -161,6 +161,9 @@ def test_docstrings(doc):
     """
     )
     assert doc(UserType.value) == "Get/set value using a property"
+    # Functions created from the getter and setter also have the docstring
+    assert "Get/set value using a property" in UserType.value.fget.__doc__
+    assert "Get/set value using a property" in UserType.value.fset.__doc__
 
     assert (
         doc(m.NoConstructor.new_instance)
