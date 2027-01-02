@@ -1524,16 +1524,12 @@ public:
         static_assert(std::is_same<C, type>::value || std::is_base_of<C, type>::value,
                       "def_readwrite() requires a class member (or base class member)");
         validate_property_cpp_function_extras<Extra...>();
-        // TODO: add this back when validate_property_cpp_function_extras is removed
-        // validate_shared_extras<Extra...>();
-        create_property(
+        def_property(
             name,
-            make_getter(property_cpp_function<type, D>::read(pm, *this),
-                        return_value_policy::reference_internal,
-                        extra...),
-            make_setter(property_cpp_function<type, D>::write(pm, *this),
-                        return_value_policy::reference_internal,
-                        extra...));
+            property_cpp_function<type, D>::read(pm, *this),
+            property_cpp_function<type, D>::write(pm, *this),
+            return_value_policy::reference_internal,
+            extra...);
         return *this;
     }
 
