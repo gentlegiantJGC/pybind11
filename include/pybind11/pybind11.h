@@ -1531,7 +1531,9 @@ public:
             make_getter(property_cpp_function<type, D>::read(pm, *this),
                         return_value_policy::reference_internal,
                         extra...),
-            make_setter(property_cpp_function<type, D>::write(pm, *this), is_setter(), extra...));
+            make_setter(property_cpp_function<type, D>::write(pm, *this),
+                        return_value_policy::reference_internal,
+                        extra...));
         return *this;
     }
 
